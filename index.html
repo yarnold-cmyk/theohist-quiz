@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>THEOHIST — Comparative Religion Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Times New Roman"', 'Times', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            lacquer: '#0e0d0c',
+            lacquerElevated: '#171513',
+            lacquerCard: '#1d1a17',
+            parchment: '#f4efe6',
+            parchmentMuted: '#b8b0a2',
+            vermilion: '#c84b31',
+            jade: '#3b8c6e',
+            gold: '#d4af37',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base typography, layout fallbacks & smooth Safari rendering */
+    .hidden { display: none !important; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .grid { display: grid; gap: 0.75rem; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .text-center { text-align: center; }
+    .w-full { width: 100%; }
+    .max-w-4xl { max-width: 56rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+
+    html, body {
+      font-family: "Times New Roman", Times, "Cormorant Garamond", Georgia, serif;
+      background-color: #0e0d0c;
+      color: #f4efe6;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Japanese metallic kintsugi / brushed bronze-gold-silver frame */
+    .japanese-metallic-frame {
+      position: relative;
+      border-radius: 16px;
+      background:
+        linear-gradient(#171513, #171513) padding-box,
+        linear-gradient(
+          135deg,
+          #7a5c24 0%,
+          #e5c568 18%,
+          #9e9a90 36%,
+          #f5e39e 54%,
+          #6f5321 74%,
+          #c9d1d9 88%,
+          #8c6b2a 100%
+        ) border-box;
+      border: 2.5px solid transparent;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 1px rgba(245, 227, 158, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Subtle metallic inner corner motif reminiscent of Japanese tsuba & kumiko */
+    .japanese-metallic-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 11px;
+      border: 1px solid rgba(229, 197, 104, 0.2);
+      pointer-events: none;
+    }
+
+    /* Option buttons with metallic edge and crisp touch targets */
+    .option-card {
+      background: linear-gradient(180deg, rgba(33, 30, 26, 0.94) 0%, rgba(23, 21, 19, 0.96) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.34);
+      border-radius: 12px;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    @media (hover: hover) {
+      .option-card:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: rgba(245, 227, 158, 0.85);
+        background: linear-gradient(180deg, rgba(44, 39, 33, 0.98) 0%, rgba(29, 26, 22, 0.98) 100%);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(245, 227, 158, 0.22);
+      }
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-card.is-correct {
+      border-color: #4ade80 !important;
+      background: linear-gradient(180deg, rgba(22, 62, 46, 0.96) 0%, rgba(15, 42, 31, 0.98) 100%) !important;
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.45);
+    }
+
+    .option-card.is-wrong {
+      border-color: #f87171 !important;
+      background: linear-gradient(180deg, rgba(76, 25, 25, 0.96) 0%, rgba(50, 17, 17, 0.98) 100%) !important;
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45);
+    }
+
+    .option-card.is-dimmed {
+      opacity: 0.56;
+    }
+
+    /* Vertical 0-30s timer bar (bottom = 0s, top = 30s) */
+    .vertical-timer-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(200, 75, 49, 0.22) 0%, rgba(212, 175, 55, 0.16) 50%, rgba(59, 140, 110, 0.22) 100%);
+      border: 1.5px solid rgba(229, 197, 104, 0.45);
+      overflow: hidden;
+    }
+
+    .vertical-timer-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(0deg, #3b8c6e 0%, #d4af37 58%, #c84b31 100%);
+      transition: height 120ms linear;
+    }
+
+    .vertical-timer-line {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 0%;
+      height: 3px;
+      background: #fff4c2;
+      box-shadow: 0 0 10px rgba(255, 244, 194, 0.95), 0 0 3px #000;
+      transition: bottom 120ms linear;
+      z-index: 2;
+    }
+
+    /* Compact mobile horizontal timer bar */
+    .mobile-timer-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b8c6e 0%, #d4af37 58%, #c84b31 100%);
+      transition: width 120ms linear;
+    }
+
+    /* Floating toast feedback */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(-4px) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    }
+
+    .delta-toast {
+      animation: floatUpFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-dvh bg-lacquer text-parchment selection:bg-gold/30 selection:text-parchment">
+  <!-- Background faith-matched SVG motif at 20% opacity behind the quiz -->
+  <div
+    id="faithBgLayer"
+    aria-hidden="true"
+    class="fixed inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none"
+    style="opacity: 0.20;"
+  ></div>
+
+  <!-- Subtle dark vignette so text stays crisp over the 20% motif -->
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 z-[1] pointer-events-none"
+    style="background: radial-gradient(circle at 50% 25%, rgba(14,13,12,0.45) 0%, rgba(14,13,12,0.82) 100%);"
+  ></div>
+
+  <!-- Main responsive layout container (reserves right-side space on desktop for vertical 0-30s timer) -->
+  <div class="relative z-10 min-h-dvh w-full px-3 sm:px-6 pt-4 sm:pt-7 pb-28 lg:pr-24">
+    <div class="mx-auto w-full max-w-4xl">
+
+      <!-- ==================== TITLE SCREEN: THEOHIST ==================== -->
+      <section id="titleScreen" class="space-y-5">
+        <header class="japanese-metallic-frame p-5 sm:p-8 text-center">
+          <p class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-gold/90 mb-2">
+            Comparative World Traditions · First Nations · Antiquity
+          </p>
+          <h1 class="text-5xl sm:text-7xl font-bold tracking-[0.18em] text-parchment drop-shadow">
+            THEOHIST
+          </h1>
+          <p class="mt-3 max-w-2xl mx-auto text-base sm:text-lg text-parchmentMuted leading-relaxed">
+            Explore <span class="text-parchment font-semibold">61 traditions</span> and
+            <span class="text-parchment font-semibold">1,830 questions</span> across three study levels.
+            Earn <span class="text-jade font-semibold">+5 pts</span> for each right answer, up to
+            <span class="text-gold font-semibold">+10 speed bonus</span> (after a 3-second reading pause),
+            and <span class="text-vermilion font-semibold">-1 pt</span> for a wrong choice.
+          </p>
+          <div id="bankStatsBar" class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 font-mono text-xs text-parchmentMuted bg-lacquer/75 border border-gold/25 rounded-full px-4 py-1.5">
+            <span>61 Traditions</span>
+            <span>•</span>
+            <span>1,830 Total Questions</span>
+            <span>•</span>
+            <span id="seenCountLabel">0 / 1,830 Seen</span>
+          </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="japanese-metallic-frame p-5 sm:p-7 space-y-6">
+          <!-- 1. Difficulty Tier -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label class="text-base sm:text-lg font-bold tracking-wide text-parchment">
+                1. Choose Difficulty Level
+              </label>
+              <span class="font-mono text-[11px] text-gold/85">10 Qs / Tradition / Tier</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="tierGroup">
+              <button
+                type="button"
+                data-tier="basic"
+                class="tier-btn option-card p-3.5 sm:p-4 text-left cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-lg sm:text-xl font-bold text-parchment">New Scholar</span>
+                  <span class="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-jade/20 text-jade border border-jade/40">Basic</span>
+                </div>
+                <p class="mt-1.5 text-sm text-parchmentMuted leading-snug">
+                  Everyday English, major world faiths, First Nations traditions, and well-known ancient gods &amp; myths.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-tier="intermediate"
+                class="tier-btn option-card p-3.5 sm:p-4 text-left cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-lg sm:text-xl font-bold text-parchment">Graduate</span>
+                  <span class="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-gold/20 text-gold border border-gold/40">Intermediate</span>
+                </div>
+                <p class="mt-1.5 text-sm text-parchmentMuted leading-snug">
+                  Clear English covering regional &amp; syncretic movements, follower counts, nations, practical lore, and comparisons.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-tier="advanced"
+                class="tier-btn option-card p-3.5 sm:p-4 text-left cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-lg sm:text-xl font-bold text-parchment">Spiritual Theologian</span>
+                  <span class="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-vermilion/20 text-vermilion border border-vermilion/40">Advanced</span>
+                </div>
+                <p class="mt-1.5 text-sm text-parchmentMuted leading-snug">
+                  Challenging theology, lineage histories, practical &amp; astronomical knowledge, and rare or specialized traditions.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Section Scope & Tradition Filter -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-base sm:text-lg font-bold tracking-wide text-parchment mb-2">
+                2. Section Scope
+              </label>
+              <div class="grid grid-cols-2 gap-2" id="scopeGroup">
+                <button type="button" data-scope="all" class="scope-btn option-card px-3 py-2.5 text-sm sm:text-base font-semibold cursor-pointer text-center">
+                  All 61 Traditions
+                </button>
+                <button type="button" data-scope="world" class="scope-btn option-card px-3 py-2.5 text-sm sm:text-base font-semibold cursor-pointer text-center">
+                  World &amp; Movements (#1–#50, #61)
+                </button>
+                <button type="button" data-scope="first_nations" class="scope-btn option-card px-3 py-2.5 text-sm sm:text-base font-semibold cursor-pointer text-center">
+                  First Nations (#51–#55)
+                </button>
+                <button type="button" data-scope="antiquity" class="scope-btn option-card px-3 py-2.5 text-sm sm:text-base font-semibold cursor-pointer text-center">
+                  Ancient Antiquity (#56–#60)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="traditionSelect" class="block text-base sm:text-lg font-bold tracking-wide text-parchment mb-2">
+                3. Focus on One Tradition (Optional)
+              </label>
+              <select
+                id="traditionSelect"
+                class="w-full rounded-xl bg-lacquer border border-gold/40 px-3.5 py-2.5 text-base text-parchment focus:outline-none focus:border-gold"
+              ></select>
+              <p id="poolPreviewText" class="mt-2 font-mono text-xs text-parchmentMuted">
+                Active tier pool: 610 questions
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Round Length & Calm Mode -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div>
+              <label class="block text-base sm:text-lg font-bold tracking-wide text-parchment mb-2">
+                4. Questions Per Round
+              </label>
+              <div class="flex flex-wrap gap-2" id="lengthGroup">
+                <button type="button" data-len="10" class="len-btn option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer">10</button>
+                <button type="button" data-len="20" class="len-btn option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer">20</button>
+                <button type="button" data-len="30" class="len-btn option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer">30</button>
+                <button type="button" data-len="50" class="len-btn option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer">50</button>
+                <button type="button" data-len="all" class="len-btn option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer">All in Pool</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-base sm:text-lg font-bold tracking-wide text-parchment mb-2">
+                5. Timer &amp; Sound
+              </label>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  id="calmModeBtn"
+                  class="option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer"
+                >
+                  Speed Bonus: ON
+                </button>
+                <button
+                  type="button"
+                  id="soundModeBtn"
+                  class="option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer"
+                >
+                  Chime &amp; Dong: ON
+                </button>
+                <button
+                  type="button"
+                  id="resetSeenBtn"
+                  class="option-card px-3.5 py-2 text-sm sm:text-base font-semibold cursor-pointer text-parchmentMuted"
+                >
+                  Reset Seen History
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Action -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gold/20">
+            <div class="text-sm text-parchmentMuted text-center sm:text-left">
+              Unseen questions are prioritized automatically. Speed bonus windows:
+              <span class="text-parchment font-semibold">0–10s (+10)</span>,
+              <span class="text-parchment font-semibold">11–20s (+5)</span>,
+              <span class="text-parchment font-semibold">21–30s (+2)</span>.
+            </div>
+            <button
+              type="button"
+              id="startQuizBtn"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl text-lg sm:text-xl font-bold tracking-wider uppercase cursor-pointer transition transform active:scale-98"
+              style="background: linear-gradient(135deg, #d4af37 0%, #b88924 55%, #8f6416 100%); color: #120f0a; box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);"
+            >
+              Begin Quiz
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== QUIZ SCREEN ==================== -->
+      <section id="quizScreen" class="hidden space-y-4">
+        <!-- Top Bar: Progress & Controls -->
+        <div class="japanese-metallic-frame px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              id="exitToTitleBtn"
+              class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-gold/40 bg-lacquer/80 hover:border-gold cursor-pointer"
+            >
+              ← Title
+            </button>
+            <div>
+              <div id="questionCounter" class="font-mono text-xs sm:text-sm font-semibold text-gold">
+                Question 1 of 10
+              </div>
+              <div id="activeTierBadge" class="font-mono text-[11px] text-parchmentMuted">
+                New Scholar · World &amp; Movements
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="streakBadge" class="font-mono text-xs sm:text-sm px-2.5 py-1 rounded-full bg-lacquer/85 border border-gold/30 text-parchment">
+              Streak: 0
+            </span>
+            <span id="timerReadout" class="font-mono text-xs sm:text-sm px-2.5 py-1 rounded-full bg-lacquer/85 border border-gold/35 text-gold min-w-[78px] text-center">
+              Read: 3.0s
+            </span>
+          </div>
+        </div>
+
+        <!-- Mobile-only horizontal 0-30s timer bar (avoids squeezing right margin on narrow iPhone screens) -->
+        <div class="lg:hidden japanese-metallic-frame px-4 py-2.5">
+          <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+            <span id="mobileTimerPhase" class="text-parchmentMuted">Reading pause (0–3s)</span>
+            <span id="mobileTimerSeconds" class="text-gold font-semibold">0.0s / 30s</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-lacquer border border-gold/40 overflow-hidden">
+            <div id="mobileTimerFill" class="mobile-timer-fill"></div>
+          </div>
+          <div class="flex justify-between font-mono text-[10px] text-parchmentMuted mt-1">
+            <span>0s (+10)</span>
+            <span>10s (+5)</span>
+            <span>20s (+2)</span>
+            <span>30s</span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <article class="japanese-metallic-frame p-5 sm:p-7 space-y-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="traditionNumberTag" class="font-mono text-xs uppercase tracking-widest text-gold/85">
+                Tradition #1
+              </span>
+              <span id="topicChip" class="font-mono text-[11px] px-2 py-0.5 rounded bg-lacquer/90 border border-gold/25 text-parchmentMuted">
+                Topic
+              </span>
+            </div>
+            <!-- Religion / Tradition Title intentionally larger than the question text -->
+            <h2 id="religionTitleHeading" class="text-3xl sm:text-5xl font-bold tracking-wide text-parchment leading-tight">
+              Christianity
+            </h2>
+          </div>
+
+          <p id="questionPromptText" class="text-lg sm:text-2xl font-medium text-parchment leading-snug">
+            Loading question...
+          </p>
+
+          <!-- Four Multiple Choice Options -->
+          <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+
+          <!-- Immediate Verdict & Next Button -->
+          <div id="answerActionRow" class="hidden pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-gold/20">
+            <div id="verdictBanner" class="text-base sm:text-lg font-semibold"></div>
+            <button
+              type="button"
+              id="nextQuestionBtn"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl text-base sm:text-lg font-bold tracking-wide cursor-pointer"
+              style="background: linear-gradient(135deg, #d4af37 0%, #b88924 60%, #8f6416 100%); color: #120f0a;"
+            >
+              Next Question →
+            </button>
+          </div>
+        </article>
+
+        <!-- Bottom Expanded Explanation (ONLY revealed after selecting an answer) -->
+        <aside id="explanationPanel" class="hidden japanese-metallic-frame p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/25 pb-2.5">
+            <h3 class="text-xl sm:text-2xl font-bold text-gold">
+              Expanded Context &amp; Notes
+            </h3>
+            <span id="wordCountBadge" class="font-mono text-xs text-parchmentMuted"></span>
+          </div>
+
+          <ul id="explanationBullets" class="list-disc pl-5 space-y-2 text-base sm:text-lg text-parchment/95 leading-relaxed"></ul>
+
+          <!-- Clickable Source Link at the bottom of the interface -->
+          <div id="sourceLinkFooter" class="pt-3 border-t border-gold/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+            <span class="font-mono text-xs uppercase tracking-wider text-parchmentMuted">Source Reference</span>
+            <a
+              id="questionSourceLink"
+              href="https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-gold underline underline-offset-4 hover:text-parchment break-all"
+            >
+              Pew Research Center — Global Religious Landscape
+            </a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ==================== SUMMARY SCREEN ==================== -->
+      <section id="summaryScreen" class="hidden space-y-5">
+        <div class="japanese-metallic-frame p-6 sm:p-8 text-center space-y-4">
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-gold">Round Complete</p>
+          <h2 class="text-3xl sm:text-5xl font-bold text-parchment">Scholar's Record</h2>
+          <p id="summarySubtitle" class="text-base sm:text-lg text-parchmentMuted"></p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="rounded-xl bg-lacquer/85 border border-gold/30 p-3.5">
+              <div class="font-mono text-[11px] uppercase text-parchmentMuted">Session Points</div>
+              <div id="summarySessionPoints" class="text-2xl sm:text-3xl font-bold text-gold mt-1">0</div>
+            </div>
+            <div class="rounded-xl bg-lacquer/85 border border-gold/30 p-3.5">
+              <div class="font-mono text-[11px] uppercase text-parchmentMuted">Accuracy</div>
+              <div id="summaryAccuracy" class="text-2xl sm:text-3xl font-bold text-jade mt-1">0%</div>
+            </div>
+            <div class="rounded-xl bg-lacquer/85 border border-gold/30 p-3.5">
+              <div class="font-mono text-[11px] uppercase text-parchmentMuted">Speed Bonus</div>
+              <div id="summarySpeedBonus" class="text-2xl sm:text-3xl font-bold text-parchment mt-1">+0</div>
+            </div>
+            <div class="rounded-xl bg-lacquer/85 border border-gold/30 p-3.5">
+              <div class="font-mono text-[11px] uppercase text-parchmentMuted">Avg Answer Time</div>
+              <div id="summaryAvgTime" class="text-2xl sm:text-3xl font-bold text-parchment mt-1">0.0s</div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              id="replayMissedBtn"
+              class="hidden option-card px-5 py-3 text-base font-bold cursor-pointer text-vermilion"
+            >
+              Review Missed Questions
+            </button>
+            <button
+              type="button"
+              id="playAgainBtn"
+              class="px-6 py-3 rounded-xl text-base sm:text-lg font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #d4af37 0%, #b88924 60%, #8f6416 100%); color: #120f0a;"
+            >
+              Play Another Round
+            </button>
+            <button
+              type="button"
+              id="backToTitleFromSummaryBtn"
+              class="option-card px-5 py-3 text-base font-bold cursor-pointer"
+            >
+              Change Settings
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ==================== DESKTOP RIGHT-SIDE VERTICAL 0-30s TIMER ==================== -->
+  <aside
+    id="desktopTimerRail"
+    aria-label="Answer Timer (0 to 30 seconds)"
+    class="hidden lg:flex fixed right-4 top-20 bottom-28 z-20 w-14 flex-col items-center justify-between py-2 px-2 rounded-2xl bg-lacquerElevated/90 border border-gold/40 shadow-2xl"
+  >
+    <span class="font-mono text-[11px] font-bold text-vermilion">30s</span>
+    <div class="relative flex-1 w-4 my-2">
+      <div class="vertical-timer-track">
+        <div id="desktopTimerFill" class="vertical-timer-fill"></div>
+      </div>
+      <div id="desktopTimerLine" class="vertical-timer-line"></div>
+    </div>
+    <span class="font-mono text-[11px] font-bold text-jade">0s</span>
+  </aside>
+
+  <!-- ==================== BOTTOM-RIGHT PROGRESSIVE TOTAL POINTS DOCK ==================== -->
+  <div
+    id="scoreDock"
+    aria-live="polite"
+    class="fixed right-3 sm:right-5 bottom-3 sm:bottom-5 z-30 japanese-metallic-frame px-4 py-2.5 sm:px-5 sm:py-3 flex items-center gap-3"
+  >
+    <div id="deltaToastSlot" class="relative pointer-events-none"></div>
+    <div class="text-right">
+      <div class="font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-parchmentMuted">
+        Total Points
+      </div>
+      <div id="progressiveScoreValue" class="text-2xl sm:text-3xl font-bold leading-none text-gold tabular-nums">
+        0
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TRADITIONS DATASET (#1–#50 World & Movements, #51–#55 First Nations,
+          #56–#60 Ancient Antiquity, #61 The Salvation Army)
+       ========================================================================= */
+    const TRADITIONS = [
+      {
+        id: 1, name: "Christianity", category: "world", minTier: "basic",
+        founded: "Around 30 CE", founder: "Jesus of Nazareth (and early disciples)",
+        adherents: "About 2.3 to 2.5 billion adherents",
+        nations: "United States, Brazil, Mexico, Philippines, and Nigeria",
+        scripture: "The Bible (Old and New Testaments)",
+        deity: "One God (often affirmed as Trinity: Father, Son, and Holy Spirit)",
+        practice: "Baptism, Eucharist or Communion, Sunday worship, prayer, and charity",
+        gathering: "Churches, cathedrals, and chapels",
+        festivals: "Christmas and Easter",
+        ethics: "Loving God and neighbor, forgiveness, compassion, and mercy",
+        practicalLore: "Medieval monasteries preserved literacy, manuscripts, agricultural rotation, and early hospital care",
+        mythLore: "The resurrection of Jesus, parables such as the Good Samaritan, and apostles like Peter and Paul",
+        relatedTo: "Jesus, Mary, John the Baptist, the Sermon on the Mount, and Pentecost",
+        sourceTitle: "Pew Research Center — Global Religious Landscape (2025)",
+        sourceUrl: "https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/"
+      },
+      {
+        id: 2, name: "Islam", category: "world", minTier: "basic",
+        founded: "Around 610 CE", founder: "Prophet Muhammad",
+        adherents: "About 1.9 to 2.0 billion adherents",
+        nations: "Indonesia, India, Pakistan, Nigeria, and Egypt",
+        scripture: "The Quran and Hadith collections",
+        deity: "One indivisible God (Allah)",
+        practice: "Five daily prayers, Ramadan fasting, charity (zakat), creed, and Hajj pilgrimage",
+        gathering: "Mosques (masjids), especially for Friday Jumu'ah prayer",
+        festivals: "Eid al-Fitr and Eid al-Adha",
+        ethics: "Charity, honesty, hospitality, modesty, and care for orphans and neighbors",
+        practicalLore: "Islamic scholars advanced algebra, optics, astronomical star tables, cartography, and hospital medicine",
+        mythLore: "The Night Journey (Isra and Mi'raj), prophets including Ibrahim, Musa, Isa, and Muhammad",
+        relatedTo: "Mecca, Medina, the Kaaba, Ramadan, and halal dietary rules",
+        sourceTitle: "Pew Research Center — Global Religious Landscape (2025)",
+        sourceUrl: "https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/"
+      },
+      {
+        id: 3, name: "Hinduism", category: "world", minTier: "basic",
+        founded: "Vedic roots before 1500 BCE", founder: "No single founder (diverse ancient sages and traditions)",
+        adherents: "About 1.1 to 1.2 billion adherents",
+        nations: "India, Nepal, Mauritius, Guyana, and Fiji",
+        scripture: "Vedas, Upanishads, Ramayana, Mahabharata, and Bhagavad Gita",
+        deity: "Brahman and diverse forms such as Vishnu, Shiva, and Devi",
+        practice: "Puja worship, mantra, yoga, pilgrimage, and dharma",
+        gathering: "Mandirs (temples), home shrines, and sacred riverbanks",
+        festivals: "Diwali, Holi, Navaratri, and Maha Shivaratri",
+        ethics: "Dharma (righteous duty), karma, non-harm (ahimsa), and truthfulness",
+        practicalLore: "Developed classical mathematics including zero and place-value notation, Ayurveda medicine, and breath/posture systems",
+        mythLore: "Rama, Sita, Hanuman, Krishna, Shiva, and Parvati; the churning of the ocean of milk",
+        relatedTo: "Varanasi, the Ganga River, Diwali lamps, and karma",
+        sourceTitle: "Pew Research Center — Global Religious Landscape (2025)",
+        sourceUrl: "https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/"
+      },
+      {
+        id: 4, name: "Buddhism", category: "world", minTier: "basic",
+        founded: "Around the 5th century BCE", founder: "Siddhartha Gautama (the Buddha)",
+        adherents: "About 324 to 530 million adherents",
+        nations: "Thailand, Myanmar, Sri Lanka, Cambodia, and Japan",
+        scripture: "Tipitaka (Pali Canon), Mahayana sutras, and Tibetan Kangyur",
+        deity: "No creator god required for liberation; focuses on awakening (nirvana)",
+        practice: "Meditation, mindfulness, ethical precepts, and the Noble Eightfold Path",
+        gathering: "Viharas, temples, stupas, and monasteries",
+        festivals: "Vesak (Buddha Day)",
+        ethics: "Compassion (karuna), loving-kindness (metta), non-violence, and mindful speech",
+        practicalLore: "Cultivated systematic mindfulness, contemplative psychology, herbal medicine, and woodblock printing",
+        mythLore: "Siddhartha leaving palace life, awakening beneath the Bodhi tree, and bodhisattvas like Avalokiteshvara and Tara",
+        relatedTo: "Four Noble Truths, Noble Eightfold Path, sangha, and nirvana",
+        sourceTitle: "Pew Research Center — Global Religious Landscape (2025)",
+        sourceUrl: "https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/"
+      },
+      {
+        id: 5, name: "Chinese Folk Religion", category: "world", minTier: "basic",
+        founded: "Ancient prehistoric roots across China", founder: "No single founder",
+        adherents: "About 394 to 458 million adherents",
+        nations: "China, Taiwan, Singapore, Malaysia, and Indonesia",
+        scripture: "No single scripture; draws on folk lore, Confucian classics, and Daoist/Buddhist texts",
+        deity: "Heaven (Tian), ancestors, and local deities such as Tudigong and Mazu",
+        practice: "Ancestor veneration, incense offerings, moon blocks, and temple festivals",
+        gathering: "Neighborhood temples, lineage halls, and family altars",
+        festivals: "Lunar New Year, Qingming Festival, and Ghost Festival",
+        ethics: "Filial respect, family harmony, gratitude to elders, and community reciprocity",
+        practicalLore: "Feng shui landscape placement, seasonal agricultural calendars, and herbal household remedies",
+        mythLore: "Mazu protecting sailors at sea, Guan Yu as a symbol of loyalty, and local earth and city guardians",
+        relatedTo: "Ancestor tablets, joss paper, Mazu temples, and Lunar New Year",
+        sourceTitle: "Britannica — Chinese Religion",
+        sourceUrl: "https://www.britannica.com/topic/Chinese-religion"
+      },
+      {
+        id: 6, name: "Shinto", category: "world", minTier: "basic",
+        founded: "Prehistoric roots in Japan", founder: "No single founder",
+        adherents: "About 89 to 123 million cultural adherents (fewer in strict surveys)",
+        nations: "Japan and Japanese diaspora communities",
+        scripture: "Kojiki and Nihon Shoki chronicles",
+        deity: "Kami (sacred spirits or presences in nature, places, and ancestors)",
+        practice: "Purification with water/salt, bowing and clapping at shrines, and offering prayers",
+        gathering: "Shinto shrines (jinja) marked by torii gates",
+        festivals: "Shogatsu (New Year shrine visits), Matsuri town festivals, and Shichi-Go-San",
+        ethics: "Purity, sincerity, gratitude for nature, and harmony with community",
+        practicalLore: "Forest conservation around sacred groves (chinju no mori) and traditional timber joinery",
+        mythLore: "Amaterasu the sun kami, Susanoo, Tsukuyomi, and the birth of the Japanese islands",
+        relatedTo: "Torii gates, Ise Grand Shrine, ema plaques, and omamori charms",
+        sourceTitle: "National Museum of Japanese History & Britannica — Shinto",
+        sourceUrl: "https://www.britannica.com/topic/Shinto"
+      },
+      {
+        id: 7, name: "Yoruba Religion", category: "world", minTier: "intermediate",
+        founded: "Ancient West African roots", founder: "No single founder",
+        adherents: "About 50 to 100 million including diaspora lineages",
+        nations: "Nigeria, Benin, Togo, Brazil, and Cuba",
+        scripture: "Oral Ifa verse corpus (Odu Ifa, 256 chapters)",
+        deity: "Olodumare (supreme creator) and orishas such as Ogun, Shango, Oshun, and Yemoja",
+        practice: "Ifa divination, ancestor veneration (egungun), drumming, dance, and offerings",
+        gathering: "Sacred groves, shrines, and family compounds",
+        festivals: "Osun-Osogbo festival and annual orisha celebrations",
+        ethics: "Good character (iwa pele), honoring destiny (ori), and community support",
+        practicalLore: "Detailed knowledge of medicinal leaves, ironworking craft, rhythm memory, and herbal healing",
+        mythLore: "Ogun forging tools, Oshun as river and fertility deity, Shango linked with thunder, and orisha relationships",
+        relatedTo: "Orishas, babalawos, ashe, and Osun-Osogbo Sacred Grove",
+        sourceTitle: "UNESCO Intangible Cultural Heritage — Ifa Divination System",
+        sourceUrl: "https://ich.unesco.org/en/RL/ifa-divination-system-00137"
+      },
+      {
+        id: 8, name: "Vodun", category: "world", minTier: "intermediate",
+        founded: "Ancient West African roots among Fon, Ewe, and Mina", founder: "No single founder",
+        adherents: "About 60 million adherents",
+        nations: "Benin, Togo, and Ghana",
+        scripture: "Oral traditions and Fa divination verses",
+        deity: "Mawu-Lisa (creator pair) and vodun spirits",
+        practice: "Fa divination, ancestor rites, drumming, dance, and libation offerings",
+        gathering: "Vodun temples, sacred groves, and family shrines",
+        festivals: "National Vodun Days in Benin and coastal Ouidah festivals",
+        ethics: "Respect for elders, family duty, ritual honor, and community solidarity",
+        practicalLore: "Herbal plant medicine, seasonal coastal calendar knowledge, and rhythmic group coordination",
+        mythLore: "Mawu and Lisa sharing day and night, Legba at crossroads, and vodun spirits of sea and earth",
+        relatedTo: "Ouidah, Fa divination, Mawu and Lisa, and National Vodun Days",
+        sourceTitle: "UNESCO Intangible Cultural Heritage & Benin Tourism",
+        sourceUrl: "https://ich.unesco.org/"
+      },
+      {
+        id: 9, name: "Sikhism", category: "world", minTier: "basic",
+        founded: "Late 1400s CE (1469)", founder: "Guru Nanak",
+        adherents: "About 25 to 30 million adherents",
+        nations: "India (especially Punjab), Canada, United Kingdom, and United States",
+        scripture: "Guru Granth Sahib",
+        deity: "One formless creator (Ik Onkar)",
+        practice: "Meditation on God's name, honest work, sharing (seva), and langar communal meals",
+        gathering: "Gurdwaras",
+        festivals: "Vaisakhi and Guru Nanak Gurpurab",
+        ethics: "Equality of all people regardless of caste or gender, selfless service, and honesty",
+        practicalLore: "Large-scale community kitchen logistics (langar) feeding thousands daily and agricultural farming skill in Punjab",
+        mythLore: "Guru Nanak's travels (udasis), Bhai Mardana playing the rabab, and Guru Gobind Singh founding the Khalsa in 1699",
+        relatedTo: "Harmandir Sahib (Golden Temple), langar, Five Ks, and Guru Granth Sahib",
+        sourceTitle: "Shiromani Gurdwara Parbandhak Committee — Sikh Rehat Maryada",
+        sourceUrl: "https://sgpc.net/"
+      },
+      {
+        id: 10, name: "Ahmadiyya", category: "world", minTier: "intermediate",
+        founded: "1889 CE", founder: "Mirza Ghulam Ahmad",
+        adherents: "About 10 to 20 million adherents",
+        nations: "Pakistan, Indonesia, United Kingdom, Ghana, and United States",
+        scripture: "The Quran and writings of Mirza Ghulam Ahmad",
+        deity: "One God (Allah)",
+        practice: "Five daily prayers, Ramadan fasting, charity, peaceful outreach, and Jalsa Salana gatherings",
+        gathering: "Mosques and mission centers",
+        festivals: "Eid al-Fitr, Eid al-Adha, and Jalsa Salana",
+        ethics: "Peaceful striving, loyalty to country, charity, and 'Love for All, Hatred for None'",
+        practicalLore: "Rural eye-care clinics, schools, clean-water wells, and multilingual satellite broadcasting",
+        mythLore: "Mirza Ghulam Ahmad's claims as promised reformer/Mahdi and narratives of Jesus's later travels in traditions",
+        relatedTo: "Qadian, London headquarters, Khalifatul Masih, and 'Love for All, Hatred for None'",
+        sourceTitle: "Ahmadiyya Muslim Community Official Portal",
+        sourceUrl: "https://www.alislam.org/"
+      },
+      {
+        id: 11, name: "Spiritism", category: "world", minTier: "intermediate",
+        founded: "1857 CE", founder: "Allan Kardec (Hippolyte Leon Denizard Rivail)",
+        adherents: "About 5 to 15 million adherents",
+        nations: "Brazil, France, United States, Portugal, and Argentina",
+        scripture: "The Spirits' Book (1857) and Kardecist codification works",
+        deity: "One supreme intelligence and cause of all things (God)",
+        practice: "Study of spirit teachings, prayer, mediumship, and charitable service",
+        gathering: "Spiritist centers (centros espiritas)",
+        festivals: "Commemorations honoring Allan Kardec and community charity days",
+        ethics: "Charity, moral growth across lives, humility, and forgiveness",
+        practicalLore: "Psychosocial support circles, charity hospitals, schools, and community care networks in Brazil",
+        mythLore: "Progressive reincarnation of spirits learning through trials across many earthly lifetimes",
+        relatedTo: "Allan Kardec, The Spirits' Book, Chico Xavier, and centros espiritas",
+        sourceTitle: "Brazilian Spiritist Federation (FEB)",
+        sourceUrl: "https://www.febnet.org.br/"
+      },
+      {
+        id: 12, name: "Judaism", category: "world", minTier: "basic",
+        founded: "Over 3,000 years ago (ancient Levant)", founder: "Patriarchs and matriarchs (Abraham, Sarah, Moses)",
+        adherents: "About 14.7 to 15 million adherents",
+        nations: "Israel, United States, France, Canada, and United Kingdom",
+        scripture: "Tanakh (Hebrew Bible) and Talmud",
+        deity: "One God",
+        practice: "Shabbat rest, prayer, Torah study, kosher diet (kashrut), and life-cycle rites",
+        gathering: "Synagogues and study houses",
+        festivals: "Passover, Rosh Hashanah, Yom Kippur, and Hanukkah",
+        ethics: "Justice, caring for the vulnerable, repairing the world (tikkun olam), and ethical law",
+        practicalLore: "Lunar-solar calendar calculation, Sabbath rest cycles, and text preservation and commentary methods",
+        mythLore: "Exodus from Egypt, receiving Torah at Sinai, Ruth and Naomi, and Esther",
+        relatedTo: "Shabbat, Torah, synagogue, Passover, and Jerusalem",
+        sourceTitle: "Pew Research Center — Jewish Americans & Global Jewish Population",
+        sourceUrl: "https://www.pewresearch.org/religion/2021/05/11/jewish-americans-in-2020/"
+      },
+      {
+        id: 13, name: "Taoism", category: "world", minTier: "intermediate",
+        founded: "Han dynasty roots (philosophical roots 500s–300s BCE)", founder: "Laozi and Zhuangzi (traditional philosophical figures)",
+        adherents: "About 8.8 to 12 million institutional (broader cultural reach higher)",
+        nations: "China, Taiwan, Singapore, and Hong Kong",
+        scripture: "Daodejing, Zhuangzi, and Daozang canon",
+        deity: "The Dao (the Way) and cosmic deities such as the Three Pure Ones",
+        practice: "Wuwei (harmonious action), breath and movement cultivation, meditation, and temple rites",
+        gathering: "Daoist temples and sacred mountains",
+        festivals: "Lunar New Year, Mid-Autumn Festival, and deity birthdays",
+        ethics: "Simplicity, humility, compassion, patience, and living in tune with nature",
+        practicalLore: "Breath regulation, qigong and taijiquan movement arts, botanical alchemy, and mountain ecology",
+        mythLore: "Laozi riding a water buffalo toward the western pass, Zhuangzi's butterfly dream, and Eight Immortals",
+        relatedTo: "The Dao, Daodejing, yin and yang, and wuwei",
+        sourceTitle: "Stanford Encyclopedia of Philosophy — Daoism",
+        sourceUrl: "https://plato.stanford.edu/entries/daoism/"
+      },
+      {
+        id: 14, name: "Muism", category: "world", minTier: "advanced",
+        founded: "Prehistoric roots on the Korean Peninsula", founder: "No single founder",
+        adherents: "About 5 to 15 million adherents",
+        nations: "South Korea (with historical roots across Korea and Jeju Island)",
+        scripture: "Oral ritual chants (muga) and Jeju bonpuri myth cycles",
+        deity: "Mountain spirits (Sansin), household spirits, and ancestor spirits",
+        practice: "Gut ceremonies with drumming, dance, songs, offerings, and spiritual mediation",
+        gathering: "Shrines, sacred mountains, homes, and gut halls",
+        festivals: "Seasonal village gut rites and ancestral commemorations",
+        ethics: "Restoring balance, honoring ancestors, caring for family, and respecting spirits",
+        practicalLore: "Rhythmic drumming and trance counseling that helped communities process grief and household stress",
+        mythLore: "Jeju bonpuri creation epics, Sansin mountain guardians, and spiritual calling (sinbyeong)",
+        relatedTo: "Mudang, gut ceremonies, Sansin, and Jeju Island",
+        sourceTitle: "Cultural Heritage Administration of Korea — Intangible Heritage",
+        sourceUrl: "https://english.cha.go.kr/"
+      },
+      {
+        id: 15, name: "Ayyavazhi", category: "world", minTier: "advanced",
+        founded: "Mid-1800s CE (around 1836–1851)", founder: "Ayya Vaikundar",
+        adherents: "About 8 to 10 million adherents",
+        nations: "India (primarily Tamil Nadu and southern Kerala)",
+        scripture: "Akilattirattu Ammanai and Arul Nool",
+        deity: "Ekam (supreme one) manifested through Ayya Vaikundar",
+        practice: "Prayer in pathis and nizhal thangals, white namam mark, and communal charity",
+        gathering: "Pathis and nizhal thangals",
+        festivals: "Vaikunda Avataram and Thiruvonam",
+        ethics: "Social equality, anti-caste reform, non-violence, and helping neighbors",
+        practicalLore: "Community water wells, shade shelters (nizhal thangals), and egalitarian village assembly rules",
+        mythLore: "Ayya Vaikundar's penance at Tiruchendur, sea trials, and ending dark-age oppression",
+        relatedTo: "Ayya Vaikundar, Swamithoppe Pathi, Akilattirattu Ammanai, and Tamil Nadu",
+        sourceTitle: "Britannica — Ayyavazhi",
+        sourceUrl: "https://www.britannica.com/topic/Ayyavazhi"
+      },
+      {
+        id: 16, name: "Baháʼí Faith", category: "world", minTier: "intermediate",
+        founded: "1844–1863 CE", founder: "The Báb and Baháʼu'lláh",
+        adherents: "About 7.3 to 9.2 million adherents",
+        nations: "India, Iran, United States, Kenya, and Democratic Republic of the Congo",
+        scripture: "Kitáb-i-Aqdas and writings of Baháʼu'lláh",
+        deity: "One unknowable supreme God",
+        practice: "Daily obligatory prayer, nineteen-day fast, nine-sided worship, and elected councils",
+        gathering: "Baháʼí Houses of Worship and local centers",
+        festivals: "Naw-Rúz (New Year) and Ridván",
+        ethics: "Oneness of humanity, harmony of science and religion, equality of women and men, and service",
+        practicalLore: "Nineteen-month solar calendar planning, community literacy classes, and democratic council governance without clergy",
+        mythLore: "The Báb's declaration in Shiraz in 1844 and Baháʼu'lláh's exile from Persia to Akka",
+        relatedTo: "Baháʼu'lláh, Haifa, nine-sided temple, and oneness of humanity",
+        sourceTitle: "Baháʼí International Community Official Website",
+        sourceUrl: "https://www.bahai.org/"
+      },
+      {
+        id: 17, name: "Confucianism", category: "world", minTier: "intermediate",
+        founded: "Around 500 BCE", founder: "Kongzi (Confucius)",
+        adherents: "About 6 to 8.8 million explicit (broader East Asian cultural influence)",
+        nations: "China, South Korea, Taiwan, Vietnam, and Japan",
+        scripture: "Four Books (including the Analects) and Five Classics",
+        deity: "Tian (Heaven as supreme moral and cosmic order)",
+        practice: "Filial respect, ritual propriety (li), self-cultivation, and ancestor honor",
+        gathering: "Confucian temples, academies, and family halls",
+        festivals: "Confucius's birthday observances and ancestral rites",
+        ethics: "Humaneness (ren), filial piety (xiao), rightness (yi), and trustworthiness",
+        practicalLore: "Public administration ethics, archival scholarship, and family-tree genealogy keeping",
+        mythLore: "Sage-kings Yao and Shun as models of virtuous rule and Confucius teaching disciples",
+        relatedTo: "Confucius, Analects, filial piety, and ren",
+        sourceTitle: "Stanford Encyclopedia of Philosophy — Confucius",
+        sourceUrl: "https://plato.stanford.edu/entries/confucius/"
+      },
+      {
+        id: 18, name: "Jainism", category: "world", minTier: "basic",
+        founded: "Ancient roots; Mahavira in 500s BCE", founder: "Tirthankaras, especially Mahavira (24th Tirthankara)",
+        adherents: "About 4 to 6.3 million adherents",
+        nations: "India (especially Gujarat, Rajasthan, and Maharashtra), United States, and United Kingdom",
+        scripture: "Jain Agamas",
+        deity: "Liberated souls (Siddhas) and Tirthankaras (no creator deity)",
+        practice: "Strict non-violence (ahimsa), vegetarianism, fasting, meditation, and forgiveness",
+        gathering: "Jain temples (derasars) and fasting halls",
+        festivals: "Paryushana, Das Lakshana, and Mahavir Jayanti",
+        ethics: "Non-violence in thought, word, and deed; non-possessiveness; and many-sided truth",
+        practicalLore: "Seed and grain preservation, animal welfare shelters (pinjrapoles), and strict water/food hygiene",
+        mythLore: "Twenty-four Tirthankaras crossing the stream of rebirth, including Rishabhanatha, Parshvanatha, and Mahavira",
+        relatedTo: "Ahimsa, Mahavira, Tirthankaras, and Paryushana",
+        sourceTitle: "Stanford Encyclopedia of Philosophy — Jainism",
+        sourceUrl: "https://plato.stanford.edu/entries/jainism/"
+      },
+      {
+        id: 19, name: "Sarnaism", category: "world", minTier: "advanced",
+        founded: "Ancient Adivasi roots in eastern India", founder: "No single founder",
+        adherents: "About 5 million adherents",
+        nations: "India (Jharkhand, Odisha, West Bengal, Bihar, and Chhattisgarh)",
+        scripture: "Oral Adivasi songs, myths, and village traditions",
+        deity: "Singbonga or Dharmesh and nature/village spirits",
+        practice: "Sacred sal-grove worship, seasonal harvest rites, and village priest (pahan) ceremonies",
+        gathering: "Sarna sthal (sacred groves)",
+        festivals: "Sarhul, Karma, and Sohrai",
+        ethics: "Protecting forests and water, sharing harvest, and village solidarity",
+        practicalLore: "Sal-forest biodiversity protection, seasonal planting cues, and community watershed care",
+        mythLore: "Singbonga's covenant with forest communities and origin tales of Santal, Munda, Oraon, and Ho clans",
+        relatedTo: "Sarna groves, Sarhul, Jharkhand, and pahan priests",
+        sourceTitle: "Minority Rights Group — Adivasi & Indigenous Peoples of India",
+        sourceUrl: "https://minorityrights.org/"
+      },
+      {
+        id: 20, name: "World Mission Society Church of God", category: "world", minTier: "advanced",
+        founded: "1964 CE", founder: "Ahn Sahng-hong",
+        adherents: "About 3.9 million claimed adherents",
+        nations: "South Korea, United States, Peru, Philippines, and India",
+        scripture: "The Bible",
+        deity: "God the Father and God the Mother",
+        practice: "Saturday Sabbath worship, Passover observance, Bible study, and volunteer service",
+        gathering: "Church of God sanctuaries",
+        festivals: "Passover and Feast of Tabernacles",
+        ethics: "Family devotion, neighborly service, cleanliness, and community cleanup",
+        practicalLore: "Coordinated neighborhood cleanups, blood drives, and global disaster-relief volunteer teams",
+        mythLore: "Teachings connecting biblical feasts and New Jerusalem imagery with church leadership",
+        relatedTo: "South Korea, Saturday Sabbath, Passover, and volunteer drives",
+        sourceTitle: "World Mission Society Church of God Official Site",
+        sourceUrl: "https://watv.org/"
+      },
+      {
+        id: 21, name: "Cheondoism", category: "world", minTier: "intermediate",
+        founded: "1860 CE (Donghak; renamed Cheondogyo in 1905)", founder: "Choe Je-u (and Son Byeong-hui)",
+        adherents: "About 3 to 4 million historical/census estimates",
+        nations: "South Korea and North Korea",
+        scripture: "Donggyeong Daejeon and Yongdam Yusa",
+        deity: "Hanulnim (Heavenly Lord) dwelling within humanity",
+        practice: "Chanting incantations, pure water bowl prayer (cheongsu), and Sunday gatherings",
+        gathering: "Cheondogyo halls",
+        festivals: "Founding commemorations and spring gatherings",
+        ethics: "Humanity is Heaven (Innaecheon), equality, and social justice",
+        practicalLore: "Community mutual-aid organizing, youth education, and early children's welfare advocacy",
+        mythLore: "Choe Je-u's 1860 revelation in Gyeongju and the 1894 Donghak movement for fairness",
+        relatedTo: "Choe Je-u, Innaecheon, Donghak, and Korea",
+        sourceTitle: "Encyclopedia of Korean Culture (Academy of Korean Studies)",
+        sourceUrl: "https://encykorea.aks.ac.kr/"
+      },
+      {
+        id: 22, name: "Iglesia ni Cristo", category: "world", minTier: "intermediate",
+        founded: "1913–1914 CE", founder: "Felix Y. Manalo",
+        adherents: "About 2.8 to 3 million adherents",
+        nations: "Philippines, United States, Canada, United Kingdom, and Italy",
+        scripture: "The Bible",
+        deity: "One Almighty God (unitarian view; Jesus honored as Christ and mediator)",
+        practice: "Twice-weekly worship services, Bible study, charity missions, and disciplined congregation life",
+        gathering: "Iglesia ni Cristo chapels and local congregations",
+        festivals: "Anniversary thanksgiving worship services",
+        ethics: "Obedience to God's word, family order, mutual aid, and civic discipline",
+        practicalLore: "Large-scale medical and relief missions (Lingap sa Mamamayan) and large-event crowd coordination",
+        mythLore: "Felix Manalo's ministry beginning in 1913 and restoring first-century church order",
+        relatedTo: "Felix Manalo, Philippines, twice-weekly worship, and chapels",
+        sourceTitle: "Iglesia ni Cristo Official Website",
+        sourceUrl: "https://iglesianicristo.net/"
+      },
+      {
+        id: 23, name: "Hoa Hao Buddhism", category: "world", minTier: "advanced",
+        founded: "1939 CE", founder: "Huynh Phu So",
+        adherents: "About 1.5 to 3 million adherents",
+        nations: "Vietnam (especially the Mekong Delta)",
+        scripture: "Sam Giang (poetic verses by Huynh Phu So)",
+        deity: "Buddhas and Bodhisattvas (no elaborate statues used)",
+        practice: "Simple home prayer with water, flowers, and incense, plus charitable work",
+        gathering: "Home altars and community charity centers",
+        festivals: "18th day of the fifth lunar month and Buddhist commemorations",
+        ethics: "Four Debts (ancestors, country, Three Jewels, humanity), frugality, and helping the poor",
+        practicalLore: "Rural clinics, village footbridges, and low-cost funerals that kept families out of debt",
+        mythLore: "Huynh Phu So's healing and plain-spoken poetry in the Mekong Delta in 1939",
+        relatedTo: "Huynh Phu So, Mekong Delta, brown cloth banner, and Four Debts",
+        sourceTitle: "Britannica — Hoa Hao",
+        sourceUrl: "https://www.britannica.com/topic/Hoa-Hao"
+      },
+      {
+        id: 24, name: "Cao Dai", category: "world", minTier: "intermediate",
+        founded: "1926 CE", founder: "Ngo Van Chieu and early founding circle in Tay Ninh",
+        adherents: "About 1.1 to 3 million adherents",
+        nations: "Vietnam, United States, Australia, and France",
+        scripture: "Cao Dai scriptures and liturgical texts",
+        deity: "Cao Dai (Supreme Being, symbolized by the Divine Eye)",
+        practice: "Four daily prayer times, vegetarian days, temple ceremonies, and charity",
+        gathering: "Cao Dai temples, led by the Great Divine Temple in Tay Ninh",
+        festivals: "Anniversary of Cao Dai and major lunar observances",
+        ethics: "Compassion, vegetarian kindness, service, and unity across faiths",
+        practicalLore: "Vegetable farming and vegetarian communal kitchens that fed neighbors during hard times",
+        mythLore: "The radiant Left Eye representing divine insight watching over the cosmos",
+        relatedTo: "Tay Ninh, Divine Eye, colorful temple architecture, and Vietnam",
+        sourceTitle: "Britannica — Cao Dai",
+        sourceUrl: "https://www.britannica.com/topic/Cao-Dai"
+      },
+      {
+        id: 25, name: "Tengrism", category: "world", minTier: "advanced",
+        founded: "Ancient steppe roots in Central Asia", founder: "No single founder",
+        adherents: "About 2 million adherents",
+        nations: "Mongolia, Kazakhstan, Kyrgyzstan, and parts of Russia (such as Sakha and Tuva)",
+        scripture: "Oral steppe traditions and early Turkic stone inscriptions",
+        deity: "Tengri (eternal blue sky) alongside earth and ancestor spirits",
+        practice: "Honoring sky, mountains, and ancestors, tying ribbons, and ritual chants",
+        gathering: "Sacred mountains, ovoo cairns, and open steppes",
+        festivals: "Seasonal solstices, equinoxes, and New Year steppe rites",
+        ethics: "Respect for sky and earth, hospitality, truthfulness, and care for herds and land",
+        practicalLore: "Herding navigation across open steppe, weather reading, and cairn trail markers (ovoos)",
+        mythLore: "Tengri as eternal blue sky, Umai associated with children and nurture, and steppe ancestral lore",
+        relatedTo: "Tengri, blue sky, Central Asia, and ovoo cairns",
+        sourceTitle: "Britannica — Tengri",
+        sourceUrl: "https://www.britannica.com/topic/Tengri"
+      },
+      {
+        id: 26, name: "Ravidassia", category: "world", minTier: "advanced",
+        founded: "Bhakti roots in 1400s CE; distinct declaration in 2010 CE", founder: "Guru Ravidass",
+        adherents: "About 1.5 to 2 million adherents",
+        nations: "India (especially Punjab), United Kingdom, Canada, and United States",
+        scripture: "Amritbani Guru Ravidass Ji",
+        deity: "One supreme God",
+        practice: "Devotional singing (kirtan), community meals, and equality gatherings",
+        gathering: "Guru Ravidass Bhawans and temples",
+        festivals: "Guru Ravidass Jayanti",
+        ethics: "Equality, dignity without caste hierarchy, honest labor, and brotherhood",
+        practicalLore: "Cobbling and leather craft traditions paired with cooperative community halls",
+        mythLore: "Guru Ravidass's songs of Begumpura—a realm without sorrow, tax, or caste oppression",
+        relatedTo: "Guru Ravidass, Begumpura, Varanasi, and Punjab",
+        sourceTitle: "Britannica — Ravidas",
+        sourceUrl: "https://www.britannica.com/biography/Ravidas"
+      },
+      {
+        id: 27, name: "Tenrikyo", category: "world", minTier: "intermediate",
+        founded: "1838 CE", founder: "Miki Nakayama (Oyasama)",
+        adherents: "About 1.2 to 2 million adherents",
+        nations: "Japan, Brazil, United States, and Taiwan",
+        scripture: "Ofudesaki, Mikagura-uta, and Osashizu",
+        deity: "Tenri-O-no-Mikoto (God the Parent)",
+        practice: "Hand dances, gratitude prayer, volunteer labor (hinokishin), and helping others",
+        gathering: "Tenrikyo churches and headquarters in Tenri, Nara",
+        festivals: "Spring and autumn grand services and Oyasama's birthday",
+        ethics: "Joyous living, gratitude, selfless service, and sweeping away selfish habits",
+        practicalLore: "Organized disaster-relief volunteer teams and community cleanup/service work",
+        mythLore: "Miki Nakayama's 1838 revelation and the Jiba site in Tenri as humanity's spiritual home",
+        relatedTo: "Miki Nakayama, Tenri city, hinokishin service, and joyous life",
+        sourceTitle: "Tenrikyo Official English Website",
+        sourceUrl: "https://www.tenrikyo.or.jp/eng/"
+      },
+      {
+        id: 28, name: "Druze", category: "world", minTier: "advanced",
+        founded: "Early 1000s CE (1017 CE)", founder: "Early teachers in Fatimid Egypt (including Hamza ibn Ali)",
+        adherents: "About 1 million adherents",
+        nations: "Syria, Lebanon, Israel, and Jordan",
+        scripture: "Epistles of Wisdom (Rasa'il al-Hikma)",
+        deity: "One transcendent God",
+        practice: "Study by initiated sages (uqqal), prayer in khalwat halls, and community support",
+        gathering: "Khalwat meeting houses and mountain villages",
+        festivals: "Eid al-Adha and Prophet Shu'ayb (Jethro) commemorations",
+        ethics: "Truthfulness, protecting fellow members, humility, and loyalty to homeland",
+        practicalLore: "Mountain terrace agriculture and close-knit village mutual aid across Druze communities",
+        mythLore: "Reincarnation of souls from one human life to another and honor for Prophet Shu'ayb",
+        relatedTo: "Khalwat, five-color star, Shu'ayb, and Levant mountains",
+        sourceTitle: "Britannica — Druze",
+        sourceUrl: "https://www.britannica.com/topic/Druze"
+      },
+      {
+        id: 29, name: "Rastafari", category: "world", minTier: "basic",
+        founded: "1930s CE", founder: "Early Jamaican preachers and community leaders",
+        adherents: "About 1 million adherents",
+        nations: "Jamaica, United Kingdom, United States, Ethiopia, and Caribbean islands",
+        scripture: "The Bible (read with Afrocentric and Ethiopian themes)",
+        deity: "Jah (God), with many honoring Haile Selassie I as Messiah",
+        practice: "Reasoning sessions, Nyahbinghi drumming and chanting, and natural ital eating",
+        gathering: "Community yards, tabernacles, and music/prayer gatherings",
+        festivals: "Grounation Day and Ethiopian commemorations",
+        ethics: "Peace, love, dignity for African heritage, resisting oppression, and natural living",
+        practicalLore: "Herbal plant knowledge, organic/ital food preparation, and rhythmic call-and-response music",
+        mythLore: "Crowning of Emperor Haile Selassie I in 1930 and longing for Zion in Africa",
+        relatedTo: "Jamaica, Haile Selassie I, ital food, and reggae rhythms",
+        sourceTitle: "Britannica — Rastafari",
+        sourceUrl: "https://www.britannica.com/topic/Rastafari"
+      },
+      {
+        id: 30, name: "Yarsanism", category: "world", minTier: "advanced",
+        founded: "Late 1300s CE", founder: "Sultan Sahak",
+        adherents: "About 1 million adherents",
+        nations: "Iran (especially Kermanshah and Lorestan) and Iraq",
+        scripture: "Kalame Saranjam",
+        deity: "One supreme truth (Haqq) manifested across eras",
+        practice: "Jam gatherings, playing the sacred tanbur lute, winter fasting (Qawaltas), and sharing bread",
+        gathering: "Jam halls",
+        festivals: "Qawaltas winter fast and Nowruz",
+        ethics: "Purity of heart, honesty, humility, hospitality, and helping others",
+        practicalLore: "Preserving ancient Kurdish tanbur music and oral poetry through communal gatherings",
+        mythLore: "Sultan Sahak's founding near Hawraman and cycles of spiritual rebirth",
+        relatedTo: "Sultan Sahak, tanbur lute, Kurdish regions, and jam gatherings",
+        sourceTitle: "Encyclopaedia Iranica — Ahl-e Haqq",
+        sourceUrl: "https://www.iranicaonline.org/"
+      },
+      {
+        id: 31, name: "Wicca", category: "world", minTier: "basic",
+        founded: "Mid-1900s CE (1950s)", founder: "Gerald Gardner (and early modern Wiccan pioneers)",
+        adherents: "About 800,000 adherents",
+        nations: "United States, United Kingdom, Canada, Australia, and Germany",
+        scripture: "Personal Books of Shadows and Wiccan teachings",
+        deity: "Often dual or nature deities such as the Goddess and Horned God",
+        practice: "Wheel of the Year festivals, moon gatherings (esbats), circle casting, and nature reverence",
+        gathering: "Covens, groves, homes, and outdoor spaces",
+        festivals: "Eight Wheel of the Year sabbats (solstices, equinoxes, and cross-quarters)",
+        ethics: "Wiccan Rede ('An it harm none, do what ye will'), respect for nature, and personal responsibility",
+        practicalLore: "Seasonal herb gardening, candle and nature craft, and tracking lunar and solar cycles",
+        mythLore: "Seasonal turning of the oak king and holly king or waxing and waning moon phases",
+        relatedTo: "Wheel of the Year, solstices and equinoxes, nature reverence, and Gerald Gardner",
+        sourceTitle: "Britannica — Wicca",
+        sourceUrl: "https://www.britannica.com/topic/Wicca"
+      },
+      {
+        id: 32, name: "Rodnovery", category: "world", minTier: "intermediate",
+        founded: "1900s CE revival of pre-Christian Slavic roots", founder: "Slavic native-faith revivalists",
+        adherents: "About 22,000 to 777,000 adherents",
+        nations: "Poland, Russia, Ukraine, Czechia, and Serbia",
+        scripture: "Folklore, chronicles, and modern native-faith collections",
+        deity: "Slavic deities such as Perun, Veles, Mokosh, and Svarog",
+        practice: "Outdoor solstice/equinox rituals, ancestor honor, offerings of bread and mead, and folk song",
+        gathering: "Sacred forest clearings, hills, and wooden shrine sites",
+        festivals: "Kupala (summer solstice) and Koliada (winter solstice)",
+        ethics: "Honor for ancestors, courage, hospitality, and care for nature",
+        practicalLore: "Seasonal farming and harvest calendars, traditional embroidery patterns, and folk herbal lore",
+        mythLore: "Perun of thunder and sky, Veles of earth, waters, and craft, and Mokosh of weaving and fate",
+        relatedTo: "Perun, Veles, Kupala solstice, and Slavic lands",
+        sourceTitle: "Oxford Handbook of New Religious Movements — Paganism",
+        sourceUrl: "https://global.oup.com/academic/"
+      },
+      {
+        id: 33, name: "Yazidism", category: "world", minTier: "intermediate",
+        founded: "Ancient roots; reformed in 1100s CE", founder: "Sheikh Adi ibn Musafir (12th-century reformer)",
+        adherents: "About 300,000 to 500,000 adherents",
+        nations: "Iraq (Sinjar and Lalish), Germany, Sweden, Armenia, and Georgia",
+        scripture: "Oral sacred hymns (qawls) and traditional texts",
+        deity: "One supreme God, with Melek Taus (Peacock Angel) honored as chief angel",
+        practice: "Praying toward the sun, reciting qawls, pilgrimage to Lalish, and hereditary caste duties",
+        gathering: "Lalish valley sanctuary and community halls",
+        festivals: "Chwarshama Sor (Red Wednesday) and Jamaiya autumn gathering",
+        ethics: "Purity, reverence for creation, loyalty to kin, and hospitality",
+        practicalLore: "Oral memory training passing down hundreds of poetic hymns without relying on written books",
+        mythLore: "Melek Taus entrusted with care of the world and Sheikh Adi's resting place in Lalish",
+        relatedTo: "Lalish, Melek Taus, Sinjar, and Kurdish heritage",
+        sourceTitle: "Britannica — Yazidi",
+        sourceUrl: "https://www.britannica.com/topic/Yazidi"
+      },
+      {
+        id: 34, name: "Assianism", category: "world", minTier: "advanced",
+        founded: "Alanic/Ossetian roots; revived in late 1900s CE", founder: "Ossetian elders and cultural revivalists",
+        adherents: "About 200,000 to 450,000 adherents",
+        nations: "Russia (North Ossetia-Alania) and Georgia (South Ossetia)",
+        scripture: "Nart sagas and oral prayer traditions",
+        deity: "Xucau (supreme creator) and Uastyrdzhi and other spirits",
+        practice: "Kuvd communal feasts, structured toasts with three pies, and sacred grove visits",
+        gathering: "Sacred groves such as Rekom and feast halls",
+        festivals: "Khetag Day and seasonal clan feasts",
+        ethics: "Hospitality, truth-telling, respect for elders, and peace at the feast table",
+        practicalLore: "Mountain valley hospitality customs and preserving Nart epic storytelling in the Caucasus",
+        mythLore: "Heroes and figures of the Nart sagas and Uastyrdzhi protecting travelers",
+        relatedTo: "Ossetia, Nart sagas, Uastyrdzhi, and kuvd feasts",
+        sourceTitle: "Britannica — Ossetia",
+        sourceUrl: "https://www.britannica.com/place/Ossetia"
+      },
+      {
+        id: 35, name: "Zoroastrianism", category: "world", minTier: "intermediate",
+        founded: "Ancient Iran (around 1500–1000 BCE or classical antiquity)", founder: "Zarathustra (Zoroaster)",
+        adherents: "About 122,000 to 200,000 adherents",
+        nations: "India (especially Mumbai), Iran, United States, Canada, and United Kingdom",
+        scripture: "The Avesta (including the Gathas)",
+        deity: "Ahura Mazda (Wise Lord)",
+        practice: "Prayer before sacred fire, wearing sudreh and kusti, and ethical living",
+        gathering: "Fire temples (atash behram and agiary)",
+        festivals: "Nowruz (New Year) and Khordad Sal",
+        ethics: "Good thoughts, good words, and good deeds",
+        practicalLore: "Keeping sacred fires burning continuously and desert water-management heritage in ancient Iran",
+        mythLore: "Ahura Mazda's cosmic order (asha) opposing falsehood and chaos (druj)",
+        relatedTo: "Zarathustra, Ahura Mazda, fire temples, and good thoughts/words/deeds",
+        sourceTitle: "Encyclopaedia Iranica — Zoroastrianism",
+        sourceUrl: "https://www.iranicaonline.org/"
+      },
+      {
+        id: 36, name: "Mandaeism", category: "world", minTier: "advanced",
+        founded: "Early centuries CE in southern Mesopotamia", founder: "Ancient Mandaic teachers (honoring John the Baptist)",
+        adherents: "About 60,000 to 70,000 adherents",
+        nations: "Sweden, Australia, United States, Iraq, and Iran",
+        scripture: "Ginza Rabba (Great Treasure) and Mandaic texts",
+        deity: "Hayyi Rabbi (the Great Life)",
+        practice: "Repeated baptism in flowing water (yardena), white robes, and pacifism",
+        gathering: "Mandaean mandi halls near flowing rivers or water",
+        festivals: "Parwanaya (five-day festival of light and baptism)",
+        ethics: "Strict pacifism, truthfulness, family purity, and reverence for living water",
+        practicalLore: "River-water ritual purity customs and preserving Classical Mandaic literacy",
+        mythLore: "John the Baptist's role in baptism and journeys between the World of Light and earthly waters",
+        relatedTo: "Flowing water baptism, Ginza Rabba, John the Baptist, and Mandaic",
+        sourceTitle: "Britannica — Mandaeanism",
+        sourceUrl: "https://www.britannica.com/topic/Mandaeanism"
+      },
+      {
+        id: 37, name: "Oomoto", category: "world", minTier: "advanced",
+        founded: "1892 CE", founder: "Nao Deguchi (with Onisaburo Deguchi)",
+        adherents: "About 160,000 to 170,000 adherents",
+        nations: "Japan and international peace/Esperanto circles",
+        scripture: "Ofudesaki (Oomoto) and Reikai Monogatari",
+        deity: "Ushitora no Konjin and supreme divine spirit",
+        practice: "Prayer, traditional arts (calligraphy, tea, pottery), and peace/Esperanto outreach",
+        gathering: "Oomoto centers in Ayabe and Kameoka, Kyoto Prefecture",
+        festivals: "Seasonal shrine ceremonies and peace gatherings",
+        ethics: "Harmony, artistic beauty, peace among nations, and shared divine roots",
+        practicalLore: "Traditional ceramic craft, calligraphy, and using Esperanto for cross-border correspondence",
+        mythLore: "Nao Deguchi's 1892 writings in Ayabe and Onisaburo Deguchi's artistic and spiritual voyages",
+        relatedTo: "Nao Deguchi, Onisaburo Deguchi, Ayabe, and traditional arts",
+        sourceTitle: "Oomoto Official English Website",
+        sourceUrl: "https://www.oomoto.or.jp/en/"
+      },
+      {
+        id: 38, name: "Scientology", category: "world", minTier: "intermediate",
+        founded: "Early 1950s CE (1952–1954)", founder: "L. Ron Hubbard",
+        adherents: "About 40,000 to 500,000 (varying widely by source)",
+        nations: "United States, United Kingdom, Australia, Germany, and Canada",
+        scripture: "Dianetics and Scientology books and lectures by L. Ron Hubbard",
+        deity: "Eighth dynamic (infinity / supreme creator concept; focus on spiritual beings called thetans)",
+        practice: "Auditing sessions with an E-meter, study courses, and ethical codes",
+        gathering: "Churches of Scientology and ideal orgs",
+        festivals: "Founder commemorations and New Year events",
+        ethics: "Personal responsibility, honesty, helping others gain spiritual freedom, and study",
+        practicalLore: "Structured study-technology methods for breaking down difficult vocabulary and concepts",
+        mythLore: "Thetans as immortal spiritual beings and the journey up the Bridge to Total Freedom",
+        relatedTo: "L. Ron Hubbard, auditing, E-meter, and Clearwater",
+        sourceTitle: "Church of Scientology Official Website",
+        sourceUrl: "https://www.scientology.org/"
+      },
+      {
+        id: 39, name: "Eckankar", category: "world", minTier: "advanced",
+        founded: "1965 CE", founder: "Paul Twitchell",
+        adherents: "About 50,000 to 100,000 adherents",
+        nations: "United States, Germany, Nigeria, Canada, and United Kingdom",
+        scripture: "Shariyat-Ki-Sugmad and ECK discourses",
+        deity: "Sugmad (supreme divine source) expressed as ECK (Light and Sound)",
+        practice: "Singing 'HU', spiritual exercises, dream awareness, and soul travel",
+        gathering: "ECK centers and the Temple of ECK in Chanhassen, Minnesota",
+        festivals: "ECK seminars and spiritual retreats",
+        ethics: "Spiritual freedom, love, inner experience, and respect for each soul's path",
+        practicalLore: "Dream notebooks and quiet daily attention exercises for inner calm",
+        mythLore: "Soul journeying through inner planes guided by ECK masters",
+        relatedTo: "Singing 'HU', Light and Sound, Paul Twitchell, and Chanhassen",
+        sourceTitle: "Eckankar Official Website",
+        sourceUrl: "https://www.eckankar.org/"
+      },
+      {
+        id: 40, name: "Falun Gong", category: "world", minTier: "intermediate",
+        founded: "1992 CE", founder: "Li Hongzhi",
+        adherents: "Tens of thousands outside China (millions claimed in 1990s China)",
+        nations: "United States, Canada, Australia, Taiwan, and Germany (originated in China)",
+        scripture: "Zhuan Falun",
+        deity: "No personal creator god worshipped; centers on cosmic law and cultivation",
+        practice: "Four standing exercises, sitting meditation, and cultivating Truthfulness-Compassion-Forbearance",
+        gathering: "Public parks, open squares, and home study groups",
+        festivals: "World Falun Dafa Day (May 13)",
+        ethics: "Truthfulness, Compassion, and Forbearance (Zhen, Shan, Ren)",
+        practicalLore: "Slow-motion qigong movement sequences and seated meditation posture routines",
+        mythLore: "Cultivating moral character (xinxing) alongside energy exercises to purify body and mind",
+        relatedTo: "Li Hongzhi, Zhuan Falun, Truthfulness-Compassion-Forbearance, and park exercises",
+        sourceTitle: "Falun Dafa Information Center",
+        sourceUrl: "https://faluninfo.net/"
+      },
+      {
+        id: 41, name: "Samaritanism", category: "world", minTier: "advanced",
+        founded: "Ancient Israelite roots in Samaria", founder: "Ancient northern Israelite priestly lineage",
+        adherents: "About 900 adherents",
+        nations: "Israel / West Bank (Mount Gerizim and Holon)",
+        scripture: "Samaritan Pentateuch (Five Books of Moses)",
+        deity: "One God",
+        practice: "Strict Saturday Sabbath, Passover sacrifice on Mount Gerizim, and Pentateuchal laws",
+        gathering: "Mount Gerizim sanctuary and Holon community",
+        festivals: "Passover sacrifice on Mount Gerizim, Shavuot, and Sukkot",
+        ethics: "Observing Moses's law, family ties, hospitality, and reverence for Mount Gerizim",
+        practicalLore: "Preserving ancient Paleo-Hebrew/Samaritan script and careful family-health record keeping in a small population",
+        mythLore: "Mount Gerizim as the chosen place of worship rather than Jerusalem",
+        relatedTo: "Mount Gerizim, Samaritan Pentateuch, High Priest, and Holon",
+        sourceTitle: "Britannica — Samaritan",
+        sourceUrl: "https://www.britannica.com/topic/Samaritan"
+      },
+      {
+        id: 42, name: "Santeria", category: "world", minTier: "intermediate",
+        founded: "1800s CE in Cuba from Yoruba roots", founder: "Yoruba elders and practitioners in Cuba",
+        adherents: "Hundreds of thousands to over a million (often overlapping with Catholicism)",
+        nations: "Cuba, United States, Puerto Rico, Mexico, and Venezuela",
+        scripture: "Oral Ifa and Lucumi traditions",
+        deity: "Olodumare and orishas such as Chango, Yemaya, Ochun, and Obatala",
+        practice: "Bata drumming, offerings (ebbo), cowrie-shell divination, and initiation rites",
+        gathering: "Iles (houses), altars, and ritual gatherings",
+        festivals: "Orisha feast days and community ceremonies",
+        ethics: "Respecting elders and godparents, honoring orishas, and community care",
+        practicalLore: "Herbal plant baths and remedies and complex polyrhythmic bata drum patterns",
+        mythLore: "Orishas' stories, traits, and colors, such as Yemaya with ocean waters and Chango with thunder",
+        relatedTo: "Cuba, orishas, elekes beads, and bata drums",
+        sourceTitle: "Britannica — Santeria",
+        sourceUrl: "https://www.britannica.com/topic/Santeria"
+      },
+      {
+        id: 43, name: "Candomble", category: "world", minTier: "intermediate",
+        founded: "1800s CE in Brazil from West/Central African roots", founder: "African lineages and early Bahian terreiro leaders",
+        adherents: "Hundreds of thousands to about 2 million (often overlapping with Catholicism)",
+        nations: "Brazil (especially Bahia) and neighboring South American communities",
+        scripture: "Oral liturgical chants, songs, and myth traditions",
+        deity: "Orixas, voduns, or nkisis depending on nation (Ketu, Jeje, Angola)",
+        practice: "Atabaque drumming, sacred dances, offerings, and terreiro ceremonies",
+        gathering: "Terreiros (sacred houses)",
+        festivals: "Orixa public festivals and Lavagem do Bonfim in Salvador",
+        ethics: "Cultivating vital energy (axe), respect for elders, and harmony with nature",
+        practicalLore: "Traditional Afro-Brazilian culinary craft (like acaraje) and medicinal leaf knowledge",
+        mythLore: "Orixas linked with forests, rivers, seas, and wind, such as Oxossi in the forest and Iemanja by the sea",
+        relatedTo: "Bahia, terreiros, atabaque drums, and axe",
+        sourceTitle: "UNESCO Intangible Cultural Heritage — Brazil",
+        sourceUrl: "https://ich.unesco.org/"
+      },
+      {
+        id: 44, name: "Umbanda", category: "world", minTier: "intermediate",
+        founded: "1908 CE in Brazil", founder: "Zelio Fernandino de Moraes (and spirit guides)",
+        adherents: "About 400,000 to 1 million in census (wider participation)",
+        nations: "Brazil, Uruguay, and Argentina",
+        scripture: "Pontos cantados (sung prayers) and Umbanda writings",
+        deity: "Olorun / supreme creator alongside orishas and guiding spirits",
+        practice: "Spirit guidance sessions, sung prayers, chalk drawings (pontos riscados), and charity",
+        gathering: "Umbanda terreiros and tendas",
+        festivals: "New Year's Eve Iemanja offerings and orixa days",
+        ethics: "Charity, humility, welcoming visitors freely, and compassion",
+        practicalLore: "Accessible community counseling and herbal/spiritual support offered free of charge",
+        mythLore: "Guiding spirits such as Caboclos (forest/Indigenous) and Pretos Velhos (wise elders)",
+        relatedTo: "Brazil, 1908, Caboclos and Pretos Velhos, and charity",
+        sourceTitle: "Britannica — Umbanda",
+        sourceUrl: "https://www.britannica.com/topic/Umbanda"
+      },
+      {
+        id: 45, name: "Soka Gakkai", category: "world", minTier: "intermediate",
+        founded: "1930 CE in Japan", founder: "Tsunesaburo Makiguchi (with Josei Toda and Daisaku Ikeda)",
+        adherents: "Millions of households/members worldwide (varies by active vs. cumulative count)",
+        nations: "Japan, United States, Brazil, South Korea, and India",
+        scripture: "Lotus Sutra (in Nichiren Buddhist tradition)",
+        deity: "No personal creator god; focuses on innate Buddhahood and the Gohonzon",
+        practice: "Chanting Nam-myoho-renge-kyo, reciting Lotus Sutra passages, and small discussion meetings",
+        gathering: "Local discussion meetings and Soka Gakkai centers",
+        festivals: "Founding anniversaries and peace/culture gatherings",
+        ethics: "Creating value, peace education, nuclear disarmament, and encouraging neighbors",
+        practicalLore: "Small-group peer support meetings and educational/cultural exchange programs",
+        mythLore: "Nichiren's 13th-century devotion to the Lotus Sutra and Soka Gakkai's postwar growth",
+        relatedTo: "Lotus Sutra, Nam-myoho-renge-kyo, Gohonzon, and discussion meetings",
+        sourceTitle: "Soka Gakkai International Official Website",
+        sourceUrl: "https://www.sgi.org/"
+      },
+      {
+        id: 46, name: "Konkokyo", category: "world", minTier: "advanced",
+        founded: "1859 CE", founder: "Bunjiro Kawate",
+        adherents: "About 400,000 adherents",
+        nations: "Japan, United States, and Brazil",
+        scripture: "Konkokyo Kyoten",
+        deity: "Tenchi Kane no Kami (Golden Kami of the Universe)",
+        practice: "Toritsugi mediation with a minister, calm prayer, and everyday sincerity",
+        gathering: "Konkokyo churches and headquarters in Okayama Prefecture",
+        festivals: "Spring and autumn grand services",
+        ethics: "Mutual fulfillment between God and humanity, gratitude, and freedom from direction taboos",
+        practicalLore: "Calm one-on-one listening mediation (toritsugi) helping people talk through worries",
+        mythLore: "Bunjiro Kawate's 1859 turning point freeing people from fear of unlucky directions",
+        relatedTo: "Bunjiro Kawate, Okayama, toritsugi mediation, and Tenchi Kane no Kami",
+        sourceTitle: "Konkokyo Official English Site",
+        sourceUrl: "https://www.konkokyo.or.jp/eng/"
+      },
+      {
+        id: 47, name: "Seicho-no-Ie", category: "world", minTier: "advanced",
+        founded: "1930 CE", founder: "Masaharu Taniguchi",
+        adherents: "About 400,000 to 800,000 adherents",
+        nations: "Japan and Brazil",
+        scripture: "Seimei no Jisso (Truth of Life) and movement books",
+        deity: "One universal source / God",
+        practice: "Shinsokan meditation, gratitude letters to parents and ancestors, and low-impact living",
+        gathering: "Seicho-no-Ie centers and eco-offices",
+        festivals: "Spiritual study seminars and nature gatherings",
+        ethics: "Gratitude, harmony with nature, positive outlook, and caring for the earth",
+        practicalLore: "Plant-forward meals, reducing waste, and eco-conscious office design in Yamanashi",
+        mythLore: "Distinguishing true spiritual reality (Jisso) from temporary mental clouds",
+        relatedTo: "Masaharu Taniguchi, Shinsokan meditation, Japan, and Brazil",
+        sourceTitle: "Seicho-no-Ie International Official Website",
+        sourceUrl: "https://www.snie.or.jp/en/"
+      },
+      {
+        id: 48, name: "Donyi-Polo", category: "world", minTier: "intermediate",
+        founded: "Prehistoric Tani roots; revitalized in late 1900s CE", founder: "Revitalized by Talom Rukbo; traditional shamans called nyibu",
+        adherents: "About 300,000 to 400,000 adherents",
+        nations: "India (Arunachal Pradesh among Adi, Apatani, Galo, Nyishi, and Tagin)",
+        scripture: "Oral genealogies, chants, and written Donyi-Polo hymnbooks",
+        deity: "Donyi (Sun) and Polo (Moon) as twin witnesses of truth and cosmic order",
+        practice: "Sunday prayer halls (gangging), nyibu chanting, and nature reverence",
+        gathering: "Gangging prayer halls, sacred hills, rivers, and forests",
+        festivals: "Donyi-Polo Day (December 31), Solung, Mopin, and Nyokum",
+        ethics: "Honesty, truthfulness, and care for land and clan kin",
+        practicalLore: "Preserves clan genealogies and seasonal ecological lore through rhythmic chanting",
+        mythLore: "Sun and Moon watching over human truth-telling and Tani clan origin chants",
+        relatedTo: "Donyi (Sun) and Polo (Moon), Arunachal Pradesh, gangging halls, and nyibu",
+        sourceTitle: "Britannica — Arunachal Pradesh",
+        sourceUrl: "https://www.britannica.com/place/Arunachal-Pradesh"
+      },
+      {
+        id: 49, name: "Unitarian Universalism", category: "world", minTier: "intermediate",
+        founded: "1961 CE (from older Unitarian and Universalist traditions)", founder: "Formed by uniting American Unitarians and Universalists",
+        adherents: "About 200,000 to 800,000 adherents",
+        nations: "United States, Canada, United Kingdom, Romania (Transylvania), and Hungary",
+        scripture: "Non-creedal; draws on many world scriptures, science, and philosophy",
+        deity: "Open to diverse views—theist, humanist, pantheist, agnostic, or atheist",
+        practice: "Chalice lighting, Sunday services, open inquiry, and social-justice action",
+        gathering: "Unitarian Universalist congregations and fellowships",
+        festivals: "Flower Communion, Water Communion, and seasonal observances",
+        ethics: "Justice, equity, interdependence, free inquiry, and respect for every person",
+        practicalLore: "Lifespan sexuality education (Our Whole Lives) and local community-service coalitions",
+        mythLore: "Shared stories of prophets, scientists, poets, and moral reformers across human history",
+        relatedTo: "Flaming chalice, non-creedal faith, open inquiry, and social justice",
+        sourceTitle: "Unitarian Universalist Association (UUA)",
+        sourceUrl: "https://www.uua.org/"
+      },
+      {
+        id: 50, name: "Sanamahism", category: "world", minTier: "advanced",
+        founded: "Ancient Meitei roots in Manipur", founder: "Traditional Meitei lore and priests (maibas and maibis)",
+        adherents: "About 200,000 to 300,000 adherents",
+        nations: "India (especially Manipur)",
+        scripture: "Meitei Puyas (written in Meitei Mayek script) and oral lore",
+        deity: "Lainingthou Sanamahi, Sidaba Mapu, Pakhangba, and Leimarel Sidabi",
+        practice: "Southwest household corner shrine, Lai Haraoba rites, and maiba/maibi ceremonies",
+        gathering: "Household shrines, sacred groves (Umang Lai), and Kangla sites",
+        festivals: "Lai Haraoba and Cheiraoba (lunar New Year)",
+        ethics: "Respect for elders and household order, harmony with nature, and ancestral memory",
+        practicalLore: "Traditional Meitei healing knowledge, sacred grove protection, and Meitei Mayek script revival",
+        mythLore: "Sanamahi and Pakhangba's roles in Meitei creation and cosmic balance",
+        relatedTo: "Manipur, Sanamahi, Lai Haraoba, and Meitei Mayek",
+        sourceTitle: "Census of India — Religion Data (2011)",
+        sourceUrl: "https://censusindia.gov.in/"
+      },
+
+      /* ---------- FIRST NATIONS SPIRITUALITIES (#51–#55) ---------- */
+      {
+        id: 51, name: "Aboriginal Australian Spiritualities", category: "first_nations", minTier: "basic",
+        founded: "Tens of thousands of years ago (ancient continuous roots)", founder: "Ancestral beings across hundreds of Aboriginal Nations",
+        adherents: "About 800,000 to 980,000 Indigenous Australians (varied observance)",
+        nations: "Australia (across states, territories, desert, coastal, and island Country)",
+        scripture: "Oral Songlines, rock art, and ancestral Law passed on by Elders",
+        deity: "Ancestral creator beings (such as Wandjina, Rainbow Serpent, or Baiame in respective Nations)",
+        practice: "Songlines, smoking ceremonies, corroborees, kinship duties, and caring for Country",
+        gathering: "Sacred sites, waterholes, rock shelters, and ceremonial grounds",
+        festivals: "Seasonal ceremonies, initiation/cultural gatherings, and Sorry Business",
+        ethics: "Caring for Country, kinship responsibility, respect for Elders, and living in balance",
+        practicalLore: "Using stars, seasons, and Songlines to navigate at night, find water, and manage fire safely",
+        mythLore: "Ancestral beings singing and shaping rivers, ranges, and stars while laying down Law",
+        relatedTo: "Songlines, Country, smoking ceremonies, and rock art",
+        sourceTitle: "AIATSIS — Australian Institute of Aboriginal and Torres Strait Islander Studies",
+        sourceUrl: "https://aiatsis.gov.au/"
+      },
+      {
+        id: 52, name: "Māori Spirituality", category: "first_nations", minTier: "basic",
+        founded: "Polynesian voyaging roots; developed in Aotearoa New Zealand", founder: "Ancestral voyagers and atua (departmental gods)",
+        adherents: "About 900,000 to 1 million Māori in Aotearoa and diaspora (varied observance)",
+        nations: "Aotearoa New Zealand and diaspora communities",
+        scripture: "Oral whakapapa (genealogies), karakia chants, waiata, and tribal histories",
+        deity: "Ranginui (Sky Father), Papatūānuku (Earth Mother), and atua like Tāne, Tangaroa, and Tūmatauenga",
+        practice: "Karakia, pōwhiri welcome rites, tangihanga funerals, and kaitiakitanga guardianship",
+        gathering: "Marae (ancestral meeting grounds), wharenui, and sacred mountains or rivers",
+        festivals: "Matariki (Māori New Year marked by the Pleiades star cluster)",
+        ethics: "Manaakitanga (hospitality and care), kaitiakitanga (guardianship), and whakapapa connection",
+        practicalLore: "Star and ocean voyaging navigation, seasonal planting/fishing calendars tied to Matariki and maramataka",
+        mythLore: "Tāne separating Ranginui and Papatūānuku to bring light into Te Ao Mārama",
+        relatedTo: "Marae, whakapapa, Matariki, and kaitiakitanga",
+        sourceTitle: "Te Ara — The Encyclopedia of New Zealand",
+        sourceUrl: "https://teara.govt.nz/"
+      },
+      {
+        id: 53, name: "Indigenous Spiritualities of Papua New Guinea", category: "first_nations", minTier: "intermediate",
+        founded: "Ancient roots across 800+ language groups", founder: "Diverse clan ancestors across coastal, river, and Highland societies",
+        adherents: "Over 10 million people across 800+ language groups (often blended with Christianity)",
+        nations: "Papua New Guinea (Highlands, Sepik, coasts, and islands)",
+        scripture: "Oral myths, clan histories, carvings, and ceremonial songs",
+        deity: "Ancestor spirits and nature/forest/water spirits (such as masalai)",
+        practice: "Haus tambaran rites, garamut drums and flutes, sing-sings, and reciprocal exchange feasts",
+        gathering: "Haus tambaran (spirit houses), village plazas, and clan lands",
+        festivals: "Sing-sings, harvest/exchange feasts, and mortuary ceremonies",
+        ethics: "Clan loyalty, reciprocal exchange, honoring ancestors, and community balance",
+        practicalLore: "Highland gardening, sago and canoe craft, herbal remedies, and complex alliance feasts",
+        mythLore: "Clan origin stories tied to rivers, mountains, and spirit houses along the Sepik and Highlands",
+        relatedTo: "Haus tambaran, sing-sings, ancestor spirits, and 800+ languages",
+        sourceTitle: "Britannica — Papua New Guinea",
+        sourceUrl: "https://www.britannica.com/place/Papua-New-Guinea"
+      },
+      {
+        id: 54, name: "Indigenous Spiritualities of South America", category: "first_nations", minTier: "intermediate",
+        founded: "Ancient roots across Andes, Amazon, and southern cone", founder: "Diverse Indigenous Nations (Quechua, Aymara, Mapuche, Guaraní, Amazonian peoples)",
+        adherents: "About 40 to 50+ million Indigenous people across South America (varied observance)",
+        nations: "Peru, Bolivia, Ecuador, Colombia, Brazil, Chile, and Argentina",
+        scripture: "Oral traditions, woven textiles, sacred songs, and community memory",
+        deity: "Pachamama (Earth Mother), Inti (Sun), Apus (mountain protectors), and Ngünechen",
+        practice: "Despacho offerings, reciprocal ayni, Mapuche nguillatun, and healing chants",
+        gathering: "Sacred mountains, rewe altars, river/forest spaces, and village plazas",
+        festivals: "Inti Raymi (winter solstice) and Mapuche Nguillatun",
+        ethics: "Reciprocity (ayni), respect for Earth and mountains, and community harmony",
+        practicalLore: "High-altitude potato and terrace farming, weather and star signs, and medicinal forest plants",
+        mythLore: "Pachamama and Apus in the Andes, Ngünechen and machi traditions among the Mapuche",
+        relatedTo: "Pachamama, Apus, ayni reciprocity, and Inti Raymi",
+        sourceTitle: "UNESCO Intangible Cultural Heritage — Andean & South American Traditions",
+        sourceUrl: "https://ich.unesco.org/"
+      },
+      {
+        id: 55, name: "Indigenous Spiritualities of North America", category: "first_nations", minTier: "basic",
+        founded: "Ancient roots across Indian Tribes and First Nations of North America", founder: "Ancestral teachers and Nations across the U.S. and Canada",
+        adherents: "About 9 to 10+ million Indigenous people in the U.S. and Canada (varied observance)",
+        nations: "United States (570+ federally recognized Tribes) and Canada (630+ First Nations, Inuit, and Métis)",
+        scripture: "Oral teachings, winter counts, wampum/scrolls, and ceremonial songs",
+        deity: "Wakan Tanka, Gitche Manitou, Creator, and spirit beings of sky, earth, waters, and animals",
+        practice: "Smudging, sweat lodges, sacred pipe rites, Sun Dance, potlatch, and Thanksgiving Address",
+        gathering: "Longhouses, sweat lodges, ceremonial grounds, and community halls",
+        festivals: "Seasonal ceremonies, Sun Dance, potlatches, and harvesting/thanksgiving gatherings",
+        ethics: "Gratitude to creation, respect for Elders, generosity, and caring for future generations",
+        practicalLore: "Star and seasonal calendars, controlled burning and forest care, medicinal plants, and navigation",
+        mythLore: "Creation stories, animal teachers, and opening ceremonies thanking waters, plants, winds, and stars",
+        relatedTo: "First Nations and Tribes in U.S. & Canada, smudging, sweat lodge, and Thanksgiving Address",
+        sourceTitle: "National Museum of the American Indian (Smithsonian)",
+        sourceUrl: "https://americanindian.si.edu/"
+      },
+
+      /* ---------- ANCIENT ANTIQUITY (#56–#60) ---------- */
+      {
+        id: 56, name: "Ancient Egyptian Religion", category: "antiquity", minTier: "basic",
+        founded: "Over 5,000 years ago (predynastic to Old Kingdom, ~3100–2600 BCE)", founder: "Developed across ancient Egyptian dynasties and priesthoods",
+        adherents: "Historical population of ancient Egypt (no longer practiced as a living state faith)",
+        nations: "Ancient Egypt (along the Nile River in modern Egypt)",
+        scripture: "Pyramid Texts, Coffin Texts, and the Book of the Dead",
+        deity: "Ra (sun), Osiris (afterlife/rebirth), Isis (magic/healing), Horus (kingship), and Anubis",
+        practice: "Temple offerings, daily cult care for deity statues, mummification, and funerary spells",
+        gathering: "Stone temples (such as Karnak and Luxor) and tombs",
+        festivals: "Opet Festival and Heb-Sed jubilee",
+        ethics: "Ma'at—truth, cosmic balance, justice, and harmony",
+        practicalLore: "Nile flood calendars, 365-day year tracking, star clocks, surveying, and medical papyri",
+        mythLore: "Osiris slain by Set and revived through Isis's devotion, with Horus avenging his father",
+        relatedTo: "Ra, Osiris and Isis, Ma'at, and Book of the Dead",
+        sourceTitle: "British Museum — Ancient Egypt",
+        sourceUrl: "https://www.britishmuseum.org/collection/egypt"
+      },
+      {
+        id: 57, name: "Ancient Greek Religion", category: "antiquity", minTier: "basic",
+        founded: "Bronze Age / Archaic roots (before 800 BCE)", founder: "No single founder; shaped by poets like Homer and Hesiod and city-states",
+        adherents: "Historical Greek city-states and Mediterranean world",
+        nations: "Ancient Greece and Mediterranean colonies (modern Greece and surrounding regions)",
+        scripture: "Oral poetry and works such as Homer's Iliad and Odyssey and Hesiod's Theogony",
+        deity: "Twelve Olympians including Zeus, Hera, Athena, Apollo, Poseidon, and Demeter",
+        practice: "Animal/food sacrifices, libations, oracle consultations, and athletic/religious games",
+        gathering: "Temples, altars, sacred groves, and sanctuaries such as Delphi and Olympia",
+        festivals: "Panathenaea, Dionysia, Eleusinian Mysteries, and Olympic games",
+        ethics: "Xenia (hospitality to guests), respecting oaths, avoiding hubris, and honoring the gods",
+        practicalLore: "Solstice and lunar-cycle festival calendars, shipbuilding and sea navigation, and medicine",
+        mythLore: "Zeus and Hera, Athena springing from Zeus's head, Demeter and Persephone's seasons, and Apollo at Delphi",
+        relatedTo: "Zeus, Athena, Delphi oracle, and Olympic sanctuary",
+        sourceTitle: "Britannica — Greek Religion",
+        sourceUrl: "https://www.britannica.com/topic/Greek-religion"
+      },
+      {
+        id: 58, name: "Ancient Roman Religion", category: "antiquity", minTier: "basic",
+        founded: "Early Roman monarchy / Republic (traditional founding 753 BCE)", founder: "Early Roman kings (traditionally Numa Pompilius) and civic priests",
+        adherents: "Historical Roman Kingdom, Republic, and Empire",
+        nations: "Ancient Rome and the Roman Empire across Europe, North Africa, and the Near East",
+        scripture: "Priestly books (pontifical records), sibylline collections, and civic calendars",
+        deity: "Jupiter, Juno, Mars, Minerva, Vesta, and household spirits (Lares and Penates)",
+        practice: "Sacrifice, augury (reading omens/birds), household hearth care, and civic vows",
+        gathering: "Temples (such as the Capitoline Temple and Pantheon), shrines, and family hearths",
+        festivals: "Saturnalia, Lupercalia, and Vestalia",
+        ethics: "Pietas (duty to gods, family, and state) and pax deorum (peace with the gods)",
+        practicalLore: "Civic Roman calendars, engineering/surveying aligned with sacred boundaries, and public games",
+        mythLore: "Romulus and Remus nursed by a she-wolf, Mars and Rhea Silvia, and Vesta's eternal hearth fire",
+        relatedTo: "Jupiter, Vesta, pietas, and Saturnalia",
+        sourceTitle: "Britannica — Ancient Rome",
+        sourceUrl: "https://www.britannica.com/place/ancient-Rome"
+      },
+      {
+        id: 59, name: "Norse & Northern European Paganism", category: "antiquity", minTier: "basic",
+        founded: "Iron Age and Viking Age roots (centuries before Christianization around 1000 CE)", founder: "No single founder; preserved in Norse poetry and sagas",
+        adherents: "Historical Norse and Germanic peoples of Northern Europe",
+        nations: "Norway, Sweden, Denmark, Iceland, and wider Germanic/Norse lands",
+        scripture: "Poetic Edda and Prose Edda (recorded largely in 13th-century Iceland)",
+        deity: "Aesir (Odin, Thor, Frigg, Loki) and Vanir (Freyja, Freyr)",
+        practice: "Blót sacrifices, feasting and toasting, seidr/galdr lore, and honoring ancestors",
+        gathering: "Sacred groves, outdoor sites, chieftain halls, and early temples",
+        festivals: "Yule (jol) at midwinter and harvest/autumn gatherings",
+        ethics: "Courage, loyalty, hospitality to guests, keeping one's word, and facing fate (wyrd) bravely",
+        practicalLore: "Open-sea celestial and coastal navigation, longship building, and seasonal farming/hunting",
+        mythLore: "Thor's hammer Mjölnir, Odin's ravens Huginn and Muninn and eight-legged steed Sleipnir, Baldr, and Ragnarok",
+        relatedTo: "Odin, Thor, Freyja, and Poetic Edda",
+        sourceTitle: "Britannica — Norse Religion",
+        sourceUrl: "https://www.britannica.com/topic/Norse-religion"
+      },
+      {
+        id: 60, name: "Ancient Slavic & Baltic Religion", category: "antiquity", minTier: "intermediate",
+        founded: "Pre-Christian antiquity (attested through early medieval chronicles, ~500–1200 CE)", founder: "No single founder; shaped by tribal communities and elders",
+        adherents: "Historical Slavic and Baltic peoples prior to Christianization",
+        nations: "Central and Eastern Europe and the Baltic region (Poland, Russia, Ukraine, Lithuania, Latvia)",
+        scripture: "Mostly oral; known via medieval chronicles, folklore, and songs (dainas)",
+        deity: "Perun, Veles, Mokosh, Svarog, and Baltic figures like Perkunas, Saule, and Dievas",
+        practice: "Sacred grove and fire rituals, harvest offerings, ancestor meals, and seasonal songs",
+        gathering: "Sacred oak groves, hills, water sites, and village centers",
+        festivals: "Solstice, equinox, and autumn harvest observances",
+        ethics: "Hospitality, reverence for nature and ancestors, oaths, and community ties",
+        practicalLore: "Forest beekeeping, seasonal crop and weather signs, and Baltic daina folk song memory",
+        mythLore: "Sky-thunder gods Perun and Perkunas, earth/water/craft lore around Veles, and Saule (sun)",
+        relatedTo: "Perun, Perkunas, sacred groves, and Baltic/Slavic antiquity",
+        sourceTitle: "Britannica — Baltic Religion",
+        sourceUrl: "https://www.britannica.com/topic/Baltic-religion"
+      },
+
+      /* ---------- #61 THE SALVATION ARMY ---------- */
+      {
+        id: 61, name: "The Salvation Army", category: "world", minTier: "basic",
+        founded: "1865 CE (as the Christian Mission in London; named The Salvation Army in 1878)", founder: "William Booth (with Catherine Booth)",
+        adherents: "About 1.7 million active members/soldiers (serving millions more globally)",
+        nations: "United Kingdom, United States, Australia, Canada, and over 130 countries",
+        scripture: "The Bible (with Doctrines and Handbook of Doctrine)",
+        deity: "One triune God (Father, Son, and Holy Spirit)",
+        practice: "Holiness worship, brass band and song, social service, and uniformed ministry",
+        gathering: "Corps (local churches/community centers) and Salvation Army halls",
+        festivals: "Christmas, Easter, and Founder's Day / Corps anniversaries",
+        ethics: "Serving suffering humanity ('Heart to God and Hand to Man'), honesty, and practical compassion",
+        practicalLore: "Emergency disaster feeding, shelters, addiction recovery, thrift/charity stores, and brass-band community outreach",
+        mythLore: "William and Catherine Booth's East End London street ministry and 'Soup, Soap, and Salvation' roots",
+        relatedTo: "William and Catherine Booth, Corps Cadets, Officer training, and military structure",
+        sourceTitle: "The Salvation Army International Official Website",
+        sourceUrl: "https://www.salvationarmy.org/"
+      }
+    ];
+
+    /* =========================================================================
+       2. EXTRA LORE FOR THE SALVATION ARMY (#61) AND SPECIALIZED TOPICS
+          (Beliefs, Military Structure, Charity Work, Becoming an Officer,
+           Corps Cadets, Deities/Mythology, Practical/Scientific Knowledge)
+       ========================================================================= */
+    const SALVATION_ARMY_ITEMS = [
+      {
+        topic: "Beliefs", tier: "basic",
+        q: "What core Christian beliefs does The Salvation Army teach?",
+        a: "One triune God, salvation through Jesus Christ, and living a holy life of love and service",
+        d: ["Worship of multiple ancestor spirits alongside a sky god", "Reincarnation through cycles of karma until breaking free", "Denial of any afterlife and worship of sacred fire alone"],
+        wacky: "Mandatory daily singing to a herd of brass-playing penguins",
+        note: "The Salvation Army holds orthodox Protestant Christian doctrines—including the Trinity, the authority of Scripture, and sanctification—while pairing faith with hands-on social care."
+      },
+      {
+        topic: "Sacraments", tier: "intermediate",
+        q: "How does The Salvation Army approach outward sacraments such as water baptism and communion?",
+        a: "It does not practice physical water baptism or literal communion elements, emphasizing inward spiritual grace",
+        d: ["It requires three full-moon immersions in river water before joining", "It celebrates seven weekly feasts with unleavened bread and incense", "It mandates a strict silence vow for one year after baptism"],
+        wacky: "Replacing communion bread with flying saucer-shaped biscuits",
+        note: "While holding Christian beliefs, The Salvation Army does not observe physical sacraments like water baptism or communion elements, teaching that inward spiritual reality matters most."
+      },
+      {
+        topic: "Military Structure", tier: "basic",
+        q: "Why does The Salvation Army use military-style terms such as Corps, ranks, and uniforms?",
+        a: "William Booth adopted military imagery to picture active, disciplined spiritual service and mission",
+        d: ["It began as a secret naval intelligence unit in the 1700s", "Its leaders are elected for two-week terms by coin toss", "Uniforms are worn only during underwater rescue drills"],
+        wacky: "Conducting Sunday sermons from the top of a bouncy castle",
+        note: "After renaming the mission The Salvation Army in 1878, leaders used military terms—such as Corps for local congregations, Soldiers for members, and Officers for ordained ministers—to express active mission."
+      },
+      {
+        topic: "Military Structure", tier: "intermediate",
+        q: "Who holds the highest leadership rank in The Salvation Army worldwide?",
+        a: "The General, elected by the High Council",
+        d: ["The Chief Scoutmaster, chosen by a lottery of cadets", "The Grand Chancellor, appointed by city mayors", "The High Abbot, chosen by silent meditation in a cave"],
+        wacky: "The Supreme Brass Drum Captain of the Moon",
+        note: "Global leadership is headed by the General, selected by the High Council, working alongside Commissioners, Colonels, Majors, Captains, and Lieutenants across more than 130 countries."
+      },
+      {
+        topic: "Military Structure", tier: "advanced",
+        q: "In Salvation Army terminology, what is a 'Corps'?",
+        a: "A local Salvation Army church and community mission center",
+        d: ["A high mountain fortress used only for retreats", "A national parliament of retired chaplains", "A private shipping line transporting grain"],
+        wacky: "A giant marching tuba shaped like a castle",
+        note: "A Corps functions as both a local congregation for worship and a neighborhood hub for outreach, youth programs, and community care."
+      },
+      {
+        topic: "Charity Work", tier: "basic",
+        q: "What kinds of practical charity and social work is The Salvation Army widely known for?",
+        a: "Emergency disaster relief, food support, homeless shelters, and family and recovery services",
+        d: ["Building private space stations for wealthy donors", "Charging entry fees to listen to weather forecasts", "Minting gold coins for stock market trading"],
+        wacky: "Training squirrels to deliver soup bowls on skateboards",
+        note: "From East End soup kitchens and rescue shelters to modern disaster response, family services, and thrift/charity shops, practical help is central to The Salvation Army's mission."
+      },
+      {
+        topic: "Charity Work", tier: "intermediate",
+        q: "How does The Salvation Army often support emergency responders and communities during disasters?",
+        a: "By setting up mobile canteens or refreshment units with hot meals, drinks, and emotional care",
+        d: ["By broadcasting coded radio riddles to ships", "By organizing competitive chess tournaments during floods", "By requiring disaster victims to pass a spelling test first"],
+        wacky: "Dropping giant blocks of cheddar cheese from hot-air balloons",
+        note: "Salvation Army emergency teams regularly provide hot food, hydration, clothing, and pastoral care to survivors and first responders during fires, storms, and emergencies."
+      },
+      {
+        topic: "Becoming an Officer", tier: "intermediate",
+        q: "In The Salvation Army, what is an 'Officer'?",
+        a: "A recognized minister and leader who has completed training and been commissioned for full-time service",
+        d: ["A volunteer ticket collector at museum gates", "A rank given only to people over age ninety", "An outside auditor who never visits a Corps"],
+        wacky: "A professional juggler of flaming hymnbooks",
+        note: "Salvation Army Officers serve as ministers, pastors, and leaders of Corps, social programs, and administrative appointments."
+      },
+      {
+        topic: "Corps Cadets", tier: "basic",
+        q: "Who are 'Corps Cadets' in The Salvation Army?",
+        a: "Young people in a local Corps who study the Bible, faith, and service as they grow",
+        d: ["Deep-sea divers who map sunken shipwrecks", "Retired judges who write legal textbooks", "Astronomers who name comets after hymns"],
+        wacky: "Kangaroos trained to carry tambourines at parades",
+        note: "The Corps Cadet program helps youth and teens grow in Bible knowledge, prayer, leadership, and practical service within their local Corps."
+      },
+      {
+        topic: "Becoming an Officer", tier: "advanced",
+        q: "Which general stages describe the path from youth or membership to becoming a Salvation Army Officer?",
+        a: "Growth in a Corps (often via Corps Cadets), candidacy/acceptance, training college study, and commissioning/ordination",
+        d: ["Passing a marathon on stilts and living alone on an island for ten years", "Writing a 500-page dictionary of ancient runes before speaking", "Winning a cooking contest with zero ingredients"],
+        wacky: "Completing a three-year course in telepathic trumpet playing",
+        note: "Candidates discern a calling, apply and undergo assessment, study theology and ministry at a training college (as a cadet in training), and are commissioned and ordained as Officers."
+      }
+    ];
+
+    /* =========================================================================
+       3. RICH LORE, MYTHOLOGY, RELATIONSHIPS & PRACTICAL/SCIENTIFIC KNOWLEDGE
+          ACROSS TRADITIONS (for deep & varied questions across tiers)
+       ========================================================================= */
+    const EXTRA_LORE_BY_ID = {
+      1: [
+        { topic: "Figures & Stories", tier: "basic", q: "Which biblical figure is traditionally associated with leading the Israelites out of Egypt in the Old Testament?", a: "Moses", d: ["Solomon", "Jonah", "Timothy"], wacky: "King Neptune of Atlantis", note: "Moses is a central prophet in the Hebrew Bible and Old Testament, linked with the Exodus and the Ten Commandments." },
+        { topic: "Figures & Stories", tier: "intermediate", q: "In Christian tradition, who was Jesus's mother?", a: "Mary", d: ["Martha", "Miriam of Magdala", "Priscilla"], wacky: "Queen Boudicca", note: "Mary holds a central place in Christian devotion and Gospel accounts of Jesus's birth and ministry." },
+        { topic: "Practical & Historical Lore", tier: "advanced", q: "How did medieval Christian monasteries contribute to everyday knowledge in Europe?", a: "By copying manuscripts, preserving texts, and advancing agriculture and hospital care", d: ["By banning all books and calendar keeping", "By mining coal under ocean trenches with submarines", "By inventing steam locomotives in the 400s CE"], wacky: "By teaching badgers how to type Latin", note: "Monastic scriptoria, gardens, and infirmaries preserved classical and Christian learning and organized charitable care." }
+      ],
+      2: [
+        { topic: "Figures & Stories", tier: "basic", q: "Which city in western Arabia holds the Kaaba, the direction Muslims face during daily prayer?", a: "Mecca", d: ["Cairo", "Cordoba", "Samarkand"], wacky: "Timbuktu-on-the-Moon", note: "Muslims around the world turn toward the Kaaba in Mecca (qibla) during the five daily prayers." },
+        { topic: "Figures & Stories", tier: "intermediate", q: "In Islamic tradition, which companion is honored as the first muezzin who called believers to prayer?", a: "Bilal ibn Rabah", d: ["Saladin", "Ibn Battuta", "Al-Khwarizmi"], wacky: "Sinbad the Sailor", note: "Bilal ibn Rabah is celebrated in Islamic history for his devotion and early role calling the adhan." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "Which scientific or practical fields saw major advances during the Islamic Golden Age?", a: "Astronomy, optics, algebra, medicine, and world mapmaking", d: ["Jet propulsion and television satellites", "Plastic molding and nylon weaving", "Nuclear submarines and sonar"], wacky: "Brewing coffee from moon rocks", note: "Scholars across Baghdad, Cairo, Cordoba, and Samarkand built observatories, hospitals, and mathematical methods." }
+      ],
+      3: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Hindu mythology, who is the consort (wife) of Lord Shiva in major Shaiva and Shakta traditions?", a: "Parvati", d: ["Sita", "Radha", "Draupadi"], wacky: "Aphrodite", note: "Parvati and Shiva are central figures in Hindu myth and family devotion, often depicted with their sons Ganesha and Kartikeya." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In the Ramayana, who is the devoted wife of Rama and the loyal helper who leaps to Lanka?", a: "Sita (wife) and Hanuman (devoted helper)", d: ["Draupadi and Arjuna", "Parvati and Nandi", "Saraswati and Brahma"], wacky: "Merlin and King Arthur", note: "The Ramayana follows Rama, Sita, Lakshmana, and Hanuman through exile, trials, and return." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did ancient Indian traditions contribute to mathematics and health?", a: "Through decimal place value and zero, astronomy, and Ayurveda herbal/lifestyle systems", d: ["Through steam engines and telegraph wires", "Through glass lenses for deep-space telescopes in 1000 BCE", "Through concrete suspension bridges across oceans"], wacky: "Teaching elephants to solve Sudoku", note: "Classical Indian scholars developed numeral notation and zero alongside systematic medical texts like Charaka and Sushruta." }
+      ],
+      4: [
+        { topic: "Figures & Stories", tier: "basic", q: "Under what kind of tree did Siddhartha Gautama sit when he attained awakening?", a: "A Bodhi tree (fig tree)", d: ["An olive tree", "A baobab tree", "A redwood tree"], wacky: "A giant candy-cane tree", note: "Buddhist accounts tell of Siddhartha Gautama meditating beneath a Bodhi tree at Bodh Gaya until reaching awakening." },
+        { topic: "Deities & Figures", tier: "intermediate", q: "In Mahayana Buddhism, what is a bodhisattva?", a: "A compassionate being dedicated to awakening to help all beings", d: ["A tax collector for temple gates", "A mythical dragon that eats clouds", "A royal guard who never meditates"], wacky: "A singing hippopotamus monk", note: "Bodhisattvas embody compassion and wisdom, with figures such as Avalokiteshvara and Manjushri widely venerated." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "What practical or cultural skills did Buddhist monasteries spread across Asia?", a: "Mindfulness training, herbal medicine, woodblock printing, and architectural craft", d: ["Supersonic flight and radar towers", "Oil refining and plastic packaging", "Electric streetcars in the 300s BCE"], wacky: "Knitting sweaters for clouds", note: "Monastic centers across India, China, Tibet, and Southeast Asia preserved texts, healing arts, and contemplative training." }
+      ],
+      51: [
+        { topic: "Practical & Scientific Lore", tier: "basic", q: "How have Aboriginal Australians used stars and Songlines in practical life?", a: "To navigate across land and night skies, track seasons, and locate water and resources", d: ["To schedule subway trains and stock trades", "To launch weather rockets into orbit", "To print daily newspapers"], wacky: "To measure the weight of passing clouds", note: "Songlines link astronomical knowledge, seasonal cues, and geographic landmarks so travelers can read Country accurately." },
+        { topic: "Deities & Ancestors", tier: "intermediate", q: "In Aboriginal Australian spiritualities, what role do ancestral beings play?", a: "They shaped landforms, waters, and living law and remain connected to Country", d: ["They live on Mars and send emails", "They retired permanently and never connect to Country", "They are fictional cartoon mascots"], wacky: "Giant kangaroos wearing top hats", note: "Across diverse Nations, ancestral beings established relationships between people, animals, plants, and land." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "Why is traditional fire management ('cultural burning') important in Aboriginal land care?", a: "Cool, carefully timed burns reduce wildfire fuel, encourage new plant growth, and support wildlife", d: ["It sets entire forests ablaze at random in summer", "It is used only to boil sea salt for export", "It replaces all rain with smoke"], wacky: "It cooks giant pancakes on flat rocks", note: "Indigenous fire stewardship uses detailed seasonal and ecological knowledge to protect habitats and reduce severe bushfires." }
+      ],
+      52: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Māori creation narratives, who are Ranginui and Papatūānuku?", a: "Sky Father and Earth Mother", d: ["Sun Brother and Moon Sister", "Thunder Chief and River Queen", "Wind Spirit and Snow Spirit"], wacky: "Captain Cook and a giant kiwi", note: "In te ao Māori, Ranginui (Sky Father) and Papatūānuku (Earth Mother) were separated by their children, allowing light to shine." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In Māori traditions, which atua (departmental god) is closely associated with forests and birds?", a: "Tāne", d: ["Tangaroa", "Tāwhirimātea", "Rūaumoko"], wacky: "Tiki the Dancing Dolphin", note: "Tāne is associated with forests, trees, and birds, while Tangaroa is associated with oceans and Tāwhirimātea with winds." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did ancestral Polynesian and Māori navigators cross vast Pacific waters without modern instruments?", a: "By reading stars, ocean swells, wind patterns, bird flights, and cloud signs", d: ["By using GPS phones and radar screens", "By following painted lines on the ocean floor", "By anchoring to floating icebergs"], wacky: "By asking seagulls for directions in English", note: "Wayfinding relied on deep observation of star paths, wave refraction off islands, and seasonal winds." }
+      ],
+      53: [
+        { topic: "Practical & Scientific Lore", tier: "intermediate", q: "What practical environmental knowledge is central to many Papua New Guinea societies?", a: "Garden soil care, sago and canoe skills, seasonal weather cues, and forest/river use", d: ["Building desert pyramids from ice", "Operating subway lines under coral reefs", "Manufacturing glass skyscrapers"], wacky: "Teaching cassowaries to drive buses", note: "Across mountains, valleys, and coasts, communities rely on detailed ecological knowledge of crops, timber, rivers, and weather." },
+        { topic: "Figures & Spirits", tier: "basic", q: "In many Papua New Guinea traditions, whose guidance and presence remain closely tied to clan life?", a: "Ancestor spirits and local spirit beings", d: ["Ancient Roman emperors", "Space aliens from Saturn", "Fictional storybook knights"], wacky: "Talking pineapples in tuxedos", note: "Ancestor spirits and local spirits of land, forest, and water feature prominently in ceremonies, healing, and clan stories." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How do ceremonial exchanges like Highland feasts function socially and practically?", a: "They build alliances, settle disputes peacefully, and redistribute food and wealth across clans", d: ["They destroy all food so nobody can eat", "They auction off the sky to foreign banks", "They ban all music and dancing"], wacky: "They trade clouds for invisible hats", note: "Ceremonial exchange systems in Melanesia link prestige with generosity, alliance-building, and social stability." }
+      ],
+      54: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Andean South American traditions, who is Pachamama?", a: "Earth Mother", d: ["Ocean King", "Desert Wind", "Night Owl"], wacky: "The Llama Emperor of Mars", note: "Pachamama is honored across Andean communities as the nurturing Earth Mother linked with fertility, crops, and reciprocity." },
+        { topic: "Practical & Scientific Lore", tier: "intermediate", q: "What agricultural and ecological knowledge is well known in the Andes?", a: "Terrace farming, high-altitude crop varieties like potatoes, and reading seasonal stars and weather", d: ["Growing tropical pineapples on glaciers", "Mining coal with laser beams in 500 BCE", "Draining the Pacific Ocean"], wacky: "Training alpacas to do accounting", note: "Andean peoples cultivated diverse tubers and grains across microclimates using terraces, irrigation, and seasonal calendars." },
+        { topic: "Deities & Relationships", tier: "advanced", q: "In Mapuche spirituality of southern South America, what is the role of a machi?", a: "A ceremonial leader and healer who mediates spiritual and community well-being", d: ["A tax collector for ocean ships", "A stone statue guarding a museum", "A deep-sea diver searching for gold"], wacky: "A penguin who plays the violin", note: "Machis—often women—lead healing ceremonies, interpret dreams and spiritual signs, and help maintain harmony in Mapuche communities." }
+      ],
+      55: [
+        { topic: "Practical & Scientific Lore", tier: "basic", q: "How have First Nations and Native American peoples used sky and seasonal knowledge?", a: "To track planting, harvesting, hunting, travel, and ceremonial seasons", d: ["To set digital watch alarms on Mars", "To forecast stock-market prices", "To schedule indoor bowling leagues"], wacky: "To teach raccoons how to read road signs", note: "Seasonal cycles, star patterns, and animal movements guided practical life and ceremonies across North America." },
+        { topic: "Ceremonies & Ethics", tier: "intermediate", q: "How does the Haudenosaunee Thanksgiving Address begin gatherings?", a: "By giving thanks in sequence to the earth, waters, plants, animals, winds, sun, moon, and stars", d: ["By reading a list of overdue library fines", "By holding a silent staring contest", "By auctioning off winter coats"], wacky: "By singing opera to a bowl of soup", note: "The Thanksgiving Address (Ohen:ton Karihwatehkwen) centers gratitude for all elements of creation before moving to other business." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did Indigenous stewardship shape forests and landscapes across North America?", a: "Through selective harvesting, controlled burning, and caring for waterways and wildlife habitats", d: ["By paving every forest with asphalt", "By removing all trees and soil", "By freezing rivers with giant fans"], wacky: "By asking beavers to build suspension bridges", note: "Indigenous land stewardship combined long-term ecological observation with practical management of plants, fire, and game." }
+      ],
+      56: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Ancient Egyptian mythology, who is Osiris's wife and devoted helper who helped restore him?", a: "Isis", d: ["Athena", "Freya", "Juno"], wacky: "Cleopatra's pet crocodile", note: "In Egyptian myth, Isis is renowned for wisdom, healing magic, and devotion to Osiris and their son Horus." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In Ancient Egyptian mythology, who is Horus?", a: "The falcon-headed god associated with kingship and the sky, son of Osiris and Isis", d: ["The god of the underworld with a jackal head", "The sea god with a three-pronged fork", "The messenger god with winged sandals"], wacky: "A pyramid that learned to tap-dance", note: "Horus was closely linked to the living pharaoh and represented rightful kingship and protective vision." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did Ancient Egyptians use astronomy and the Nile River in practical life?", a: "To predict the annual Nile flood, align temples and monuments, and keep a 365-day calendar", d: ["To launch moon probes from Giza", "To forecast subway delays in Cairo", "To build nuclear reactors"], wacky: "To measure the height of mummies in donuts", note: "Observing Sirius (Sopdet) and the Nile's rise allowed Egyptians to plan agriculture, taxation, and temple calendars accurately." }
+      ],
+      57: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Ancient Greek mythology, who is the king of the Olympian gods associated with sky and thunder?", a: "Zeus", d: ["Poseidon", "Hades", "Apollo"], wacky: "King Midas's golden toaster", note: "Zeus ruled from Mount Olympus alongside Hera and other Olympian deities in Greek myth and cult." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In Greek myth, why are seasonal changes connected to Demeter and her daughter Persephone?", a: "Persephone's time in the underworld with Hades brings winter/barrenness, and her return brings growth", d: ["Because Zeus drops giant ice cubes every December", "Because Apollo forgets to wind up the sun", "Because Poseidon turns the ocean into soup"], wacky: "Because owls steal the summer every autumn", note: "The myth of Demeter and Persephone linked harvest and rebirth with the Eleusinian Mysteries." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "What practical role did sanctuaries like Delphi play in the Ancient Greek world?", a: "Consulted by individuals and city-states for guidance on travel, colonies, laws, and major decisions", d: ["Used as underwater submarine bases", "Operated as modern stock exchanges", "Built as spaceports for rockets"], wacky: "Hosted competitive yodeling contests for goats", note: "Pilgrims traveled to Delphi to consult the oracle of Apollo before founding colonies, making treaties, or undertaking major ventures." }
+      ],
+      58: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Ancient Roman mythology, who is the king of the gods matching Greek Zeus?", a: "Jupiter", d: ["Mars", "Neptune", "Mercury"], wacky: "Julius Caesar's talking horse", note: "Jupiter (Jove) was Rome's supreme sky and state deity, worshipped on the Capitoline Hill." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In Roman legend, who were Romulus and Remus?", a: "Twin brothers linked to Rome's founding legend, famously cared for by a she-wolf", d: ["Two Greek philosophers who invented chess", "Norse sailors who discovered Antarctica", "Egyptian scribes who built the Sphinx"], wacky: "Two gladiators who fought with giant spoons", note: "Roman legend traced the city's founding to twins descended from Aeneas and Mars." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did Roman priests and surveyors combine religion with practical civic planning?", a: "Through augury, sacred boundaries (pomerium), and temple/road alignment in founding towns", d: ["By using satellites to map the galaxy", "By building glass domes over entire oceans", "By powering chariots with solar panels"], wacky: "By training pigeons to lay bricks", note: "Romanaugury and boundary rituals marked sacred space before laying out temples, forums, and civic projects." }
+      ],
+      59: [
+        { topic: "Deities & Relationships", tier: "basic", q: "In Norse mythology, which god carries the hammer Mjölnir and protects against giants?", a: "Thor", d: ["Loki", "Baldr", "Heimdall"], wacky: "A Viking goat wearing roller skates", note: "Thor is one of the best-known Norse gods, wielding the hammer Mjölnir and riding a chariot pulled by two goats." },
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In Norse mythology, who is Odin's wife associated with foresight and marriage, and what are his ravens?", a: "Frigg is his wife; Huginn (Thought) and Muninn (Memory) are his ravens", d: ["Sif is his wife; two giant wolves are his ravens", "Hel is his wife; two sea serpents are his ravens", "Idunn is his wife; two eagles are his ravens"], wacky: "His wife is a dragon and his ravens are ducks", note: "Odin is linked with wisdom, poetry, and war, accompanied by ravens Huginn and Muninn and wolves Geri and Freki." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did Norse seafarers use practical knowledge on open ocean voyages?", a: "By reading sun angles, stars, coastal landmarks, whale/bird movements, and wave patterns", d: ["By using magnetic compasses made of cheese", "By sailing inside glass submarines", "By following streetlamps across the Atlantic"], wacky: "By asking walruses for the exact latitude", note: "Viking-age navigators combined practical seamanship and seasonal timing with sharp observation of nature." }
+      ],
+      60: [
+        { topic: "Deities & Relationships", tier: "intermediate", q: "In ancient Slavic and Baltic traditions, what natural force is closely tied to Perun and Perkunas?", a: "Thunder, lightning, and the sky", d: ["Deep-sea coral reefs", "Desert sandstorms", "Volcanic lava tubes"], wacky: "Giant bouncing snowmen", note: "Perun (Slavic) and Perkunas (Baltic) are thunder and sky deities often linked with high places and oak trees." },
+        { topic: "Practical & Scientific Lore", tier: "advanced", q: "How did ancient Slavic and Baltic communities preserve cultural memory without early widespread books?", a: "Through oral songs (such as Baltic dainas), seasonal rites, storytelling, and craft motifs", d: ["By carving messages onto flying saucers", "By storing data on crystal hard drives", "By sending daily text messages"], wacky: "By teaching frogs to recite poetry", note: "Songs, proverbs, seasonal customs, and decorative patterns carried shared values and calendars across generations." },
+        { topic: "Deities & Spirits", tier: "basic", q: "Where did ancient Slavic and Baltic people often hold sacred gatherings and offer respect?", a: "In sacred groves, near fire or water, and at seasonal feasts", d: ["Inside modern shopping malls", "On top of space stations", "In underground subway stations"], wacky: "Inside giant hollow pumpkins", note: "Natural features such as sacred groves, springs, and hills were central settings for pre-Christian rituals." }
+      ]
+    };
+
+    /* =========================================================================
+       4. FAITH-MATCHED BACKGROUND SVG MOTIFS (20% OPACITY)
+       ========================================================================= */
+    function renderFaithBackground(tradition) {
+      const layer = document.getElementById("faithBgLayer");
+      if (!layer || !tradition) return;
+
+      const id = tradition.id;
+      const cat = tradition.category;
+      const name = tradition.name.toLowerCase();
+
+      // Choose an emblematic geometric/symbolic SVG motif suited to the tradition
+      let svgMarkup = "";
+
+      if (name.includes("christian") || name.includes("salvation army") || name.includes("iglesia")) {
+        // Cross & radiate rays
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="165" stroke-dasharray="10 8" opacity="0.55" />
+            <circle cx="200" cy="200" r="135" opacity="0.45" />
+            <path d="M200 68 V332 M105 162 H295" stroke-width="14" stroke-linecap="round" />
+            <path d="M200 25 V48 M200 352 V375 M52 200 H75 M325 200 H348" stroke-width="3" />
+          </svg>`;
+      } else if (name.includes("islam") || name.includes("ahmadiyya")) {
+        // Star & crescent geometric motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="165" opacity="0.45" />
+            <path d="M242 96 A112 112 0 1 0 242 304 A88 88 0 1 1 242 96 Z" fill="currentColor" opacity="0.25" />
+            <polygon points="265,165 275,188 300,190 281,206 287,230 265,217 243,230 249,206 230,190 255,188" fill="currentColor" opacity="0.35" />
+          </svg>`;
+      } else if (name.includes("hindu") || name.includes("ayyavazhi") || name.includes("jain")) {
+        // Sacred lotus / yantra mandala geometry
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[74vmin] h-[74vmin] text-gold" fill="none" stroke="currentColor" stroke-width="3.5">
+            <circle cx="200" cy="200" r="168" opacity="0.45" />
+            <circle cx="200" cy="200" r="126" opacity="0.55" />
+            <polygon points="200,52 328,275 72,275" opacity="0.7" />
+            <polygon points="200,348 328,125 72,125" opacity="0.7" />
+            <circle cx="200" cy="200" r="42" />
+          </svg>`;
+      } else if (name.includes("buddh") || name.includes("soka") || name.includes("hoa hao")) {
+        // Eight-spoked Dharmachakra wheel
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="165" stroke-width="8" />
+            <circle cx="200" cy="200" r="132" stroke-width="3" />
+            <circle cx="200" cy="200" r="34" stroke-width="6" />
+            <path d="M200 35 V365 M35 200 H365 M83 83 L317 317 M317 83 L83 317" stroke-width="4" />
+          </svg>`;
+      } else if (name.includes("shinto") || name.includes("tenrikyo") || name.includes("oomoto") || name.includes("konkokyo") || name.includes("seicho")) {
+        // Torii gate & rising sun circle
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="145" r="72" opacity="0.35" fill="currentColor" />
+            <path d="M58 115 H342" stroke-width="11" stroke-linecap="round" />
+            <path d="M76 152 H324" stroke-width="7" stroke-linecap="round" />
+            <path d="M125 115 V330 M275 115 V330 M200 152 V215" stroke-width="9" />
+          </svg>`;
+      } else if (name.includes("tao") || name.includes("chinese") || name.includes("confucian") || name.includes("cheondo") || name.includes("falun") || name.includes("cao dai")) {
+        // Yin-yang & bagua trigrams motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="164" opacity="0.45" />
+            <circle cx="200" cy="200" r="116" />
+            <path d="M200 84 A58 58 0 0 1 200 200 A58 58 0 0 0 200 316 A116 116 0 0 1 200 84 Z" fill="currentColor" opacity="0.25" />
+            <circle cx="200" cy="142" r="14" fill="currentColor" />
+            <circle cx="200" cy="258" r="14" />
+          </svg>`;
+      } else if (name.includes("judaism") || name.includes("samaritan")) {
+        // Star of David / seven-branch menorah silhouette
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="165" opacity="0.4" />
+            <polygon points="200,66 316,267 84,267" />
+            <polygon points="200,334 316,133 84,133" />
+          </svg>`;
+      } else if (name.includes("sikh")) {
+        // Khanda-inspired circular chakra & double-edge motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="95" stroke-width="9" />
+            <circle cx="200" cy="200" r="155" stroke-dasharray="6 10" opacity="0.45" />
+            <path d="M200 42 V358" stroke-width="7" />
+            <path d="M148 95 C120 155 120 245 148 305 M252 95 C280 155 280 245 252 305" stroke-width="6" />
+          </svg>`;
+      } else if (name.includes("zoroastrian")) {
+        // Sacred flame & faravahar wings motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="160" opacity="0.4" />
+            <path d="M200 72 C245 130 265 180 242 232 C226 266 174 266 158 232 C135 180 155 130 200 72 Z" fill="currentColor" opacity="0.22" />
+            <path d="M72 205 Q135 165 170 205 Q135 245 72 205 M328 205 Q265 165 230 205 Q265 245 328 205" />
+            <path d="M120 285 H280 L255 330 H145 Z" />
+          </svg>`;
+      } else if (cat === "first_nations") {
+        // Concentric medicine/compass circle with cardinal axes & spiral
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[74vmin] h-[74vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="166" />
+            <circle cx="200" cy="200" r="118" opacity="0.55" />
+            <circle cx="200" cy="200" r="36" />
+            <path d="M200 34 V164 M200 236 V366 M34 200 H164 M236 200 H366" stroke-width="4.5" />
+          </svg>`;
+      } else if (cat === "antiquity") {
+        // Classical sun/column/celestial ring motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[74vmin] h-[74vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="165" />
+            <circle cx="200" cy="200" r="115" stroke-dasharray="14 8" opacity="0.6" />
+            <polygon points="200,56 226,174 344,200 226,226 200,344 174,226 56,200 174,174" opacity="0.65" />
+          </svg>`;
+      } else {
+        // Default sacred geometry ring & star motif
+        svgMarkup = `
+          <svg viewBox="0 0 400 400" class="w-[72vmin] h-[72vmin] text-gold" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="200" cy="200" r="164" opacity="0.45" />
+            <circle cx="200" cy="200" r="105" />
+            <rect x="126" y="126" width="148" height="148" transform="rotate(45 200 200)" opacity="0.65" />
+          </svg>`;
+      }
+
+      layer.innerHTML = svgMarkup;
+    }
+
+    /* =========================================================================
+       5. DETERMINISTIC 30-QUESTION BANK PER TRADITION (10 BASIC, 10 INTERMEDIATE,
+          10 ADVANCED => 61 x 30 = 1,830 QUESTIONS)
+       ========================================================================= */
+    const TIER_ORDER = { basic: 1, intermediate: 2, advanced: 3 };
+    const TIER_LABELS = {
+      basic: "New Scholar",
+      intermediate: "Graduate",
+      advanced: "Spiritual Theologian"
+    };
+
+    function getAvailableTiersForTradition(tradition) {
+      const minRank = TIER_ORDER[tradition.minTier] || 1;
+      if (minRank === 1) return ["basic", "intermediate", "advanced"];
+      if (minRank === 2) return ["intermediate", "advanced"];
+      return ["advanced"];
+    }
+
+    // Build 30 unique questions for a single tradition (or split evenly across allowed tiers)
+    function buildQuestionsForTradition(tradition) {
+      const rawCandidates = [];
+
+      // Core 10 factual slots per tradition
+      rawCandidates.push({
+        topic: "Founding Date",
+        q: `When was ${tradition.name} founded?`,
+        a: tradition.founded,
+        d: ["Around 2400 BCE in Atlantis", "During the bronze-age moon eclipse of 912 BCE", "In the year 3015 CE"],
+        wacky: "Last Tuesday after second breakfast",
+        note: `${tradition.name} is dated to ${tradition.founded} in comparative historical and religious study.`
+      });
+
+      rawCandidates.push({
+        topic: "Founder & Origins",
+        q: `Who founded ${tradition.name}?`,
+        a: tradition.founder,
+        d: ["A committee of deep-sea pearl divers", "An anonymous clockmaker from Geneva", "Three wandering camel herders from Mars"],
+        wacky: "A raccoon wearing a tiny scholar's cap",
+        note: `${tradition.name} is associated with ${tradition.founder}.`
+      });
+
+      rawCandidates.push({
+        topic: "Adherents",
+        q: `Approximately how many adherents or people are associated with ${tradition.name}?`,
+        a: tradition.adherents,
+        d: ["Exactly 47 people living on a lighthouse", "Roughly 9.5 billion people on Venus", "Only two families in a glass dome"],
+        wacky: "One hundred thousand friendly garden gnomes",
+        note: `Demographic and scholarly estimates place ${tradition.name} around ${tradition.adherents}.`
+      });
+
+      rawCandidates.push({
+        topic: "Nations & Regions",
+        q: `In which nations or regions is ${tradition.name} primarily practiced or rooted?`,
+        a: tradition.nations,
+        d: ["Antarctica and the floating ice shelves", "The sunken city of El Dorado", " exclusively inside a single submarine"],
+        wacky: "On the back of a giant sky turtle",
+        note: `${tradition.name} is especially connected with ${tradition.nations}.`
+      });
+
+      rawCandidates.push({
+        topic: "Sacred Texts & Lore",
+        q: `Which texts, chants, or oral traditions guide ${tradition.name}?`,
+        a: tradition.scripture,
+        d: ["A single stone tablet written in invisible ink", "A cookbook of Martian cloud recipes", "A phone directory from 1812"],
+        wacky: "A scroll written by singing badgers",
+        note: `Knowledge and teachings in ${tradition.name} draw on ${tradition.scripture}.`
+      });
+
+      rawCandidates.push({
+        topic: "Deity & Cosmos",
+        q: `How does ${tradition.name} conceive of deity, spirits, or cosmic order?`,
+        a: tradition.deity,
+        d: ["A giant clockwork owl that winds the sun", "Pure silence with zero connection to anything", "A council of twelve talking teapots"],
+        wacky: "A giant disco ball in outer space",
+        note: `In ${tradition.name}, views of the sacred or divine center on ${tradition.deity}.`
+      });
+
+      rawCandidates.push({
+        topic: "Practices & Rites",
+        q: `Which core practices or ceremonies belong to ${tradition.name}?`,
+        a: tradition.practice,
+        d: ["Juggling bowling pins before every meal", "Counting grains of sand on the moon", "Hopping backwards around a toaster"],
+        wacky: "Teaching flamingos how to ballroom dance",
+        note: `Typical practices in ${tradition.name} include ${tradition.practice}.`
+      });
+
+      rawCandidates.push({
+        topic: "Gathering Places",
+        q: `Where do followers or communities of ${tradition.name} commonly gather or hold rites?`,
+        a: tradition.gathering,
+        d: ["Inside a roller-coaster loop", "At the bottom of a deep-sea trench", "Inside a giant hollow melon"],
+        wacky: "On a trampoline in the clouds",
+        note: `Community life and rituals in ${tradition.name} often center on ${tradition.gathering}.`
+      });
+
+      rawCandidates.push({
+        topic: "Festivals & Calendar",
+        q: `Which festivals, seasons, or observances are notable in ${tradition.name}?`,
+        a: tradition.festivals,
+        d: ["National Flip-Flop Day in mid-winter", "The Festival of Flying Spaghetti", "Annual Moon-Cheese Harvest Eve"],
+        wacky: "International Waffle-Hat Day",
+        note: `Notable observances associated with ${tradition.name} include ${tradition.festivals}.`
+      });
+
+      rawCandidates.push({
+        topic: "Ethics & Values",
+        q: `Which ethical values are emphasized in ${tradition.name}?`,
+        a: tradition.ethics,
+        d: ["Hoarding all food and ignoring neighbors", "Breaking every promise for fun", "Spreading rumors at every meeting"],
+        wacky: "Always blaming gravity for spilled tea",
+        note: `Ethical teaching in ${tradition.name} highlights ${tradition.ethics}.`
+      });
+
+      // Add Salvation Army specialized questions (#61)
+      if (tradition.id === 61) {
+        SALVATION_ARMY_ITEMS.forEach((item) => {
+          rawCandidates.push({
+            topic: item.topic,
+            forcedTier: item.tier,
+            q: item.q,
+            a: item.a,
+            d: item.d,
+            wacky: item.wacky,
+            note: item.note
+          });
+        });
+      }
+
+      // Add specialized lore & practical knowledge items for traditions that have them
+      const extraLore = EXTRA_LORE_BY_ID[tradition.id] || [];
+      extraLore.forEach((item) => {
+        rawCandidates.push({
+          topic: item.topic,
+          forcedTier: item.tier,
+          q: item.q,
+          a: item.a,
+          d: item.d,
+          wacky: item.wacky,
+          note: item.note
+        });
+      });
+
+      // Add practical & myth items derived from every tradition's own fields so every one of the 61 reaches 30 rich questions
+      rawCandidates.push({
+        topic: "Practical & Cultural Knowledge",
+        q: `What practical or cultural knowledge is linked with ${tradition.name}?`,
+        a: tradition.practicalLore,
+        d: ["Building glass skyscrapers underwater in 400 BCE", "Running a postal service between planets", "Mining gold from rainbows"],
+        wacky: "Teaching pelicans to knit scarves",
+        note: `Practical and cultural traditions connected to ${tradition.name} include ${tradition.practicalLore}.`
+      });
+
+      rawCandidates.push({
+        topic: "Stories & Figures",
+        q: `Which figures, stories, or motifs appear in ${tradition.name}?`,
+        a: tradition.mythLore,
+        d: ["A knight who fights giant marshmallows", "A dragon that collects library cards", "A space captain who lost his boots"],
+        wacky: "A choir of singing turnips",
+        note: `Stories and figures linked with ${tradition.name} include ${tradition.mythLore}.`
+      });
+
+      rawCandidates.push({
+        topic: "Key Associations",
+        q: `Which of the following is closely associated with ${tradition.name}?`,
+        a: tradition.relatedTo,
+        d: ["Surfing on volcanoes in Antarctica", "Collecting moonbeams in a jar", "Building castles out of whipped cream"],
+        wacky: "A penguin running for mayor",
+        note: `Key themes and terms connected with ${tradition.name} include ${tradition.relatedTo}.`
+      });
+
+      // Varied prompt shapes: FALSE statement, distinction, and cross-tradition comparison
+      rawCandidates.push({
+        topic: "False Statement Check",
+        q: `Which statement about ${tradition.name} is FALSE?`,
+        a: `It originated on Mars and forbids all community gatherings`,
+        d: [
+          `It is associated with ${tradition.nations}`,
+          `Its ethical focus includes ${tradition.ethics}`,
+          `Its practices or lore involve ${tradition.practice}`
+        ],
+        wacky: `It requires wearing flippers at all times`,
+        note: `In comparative study, ${tradition.name} is connected with ${tradition.nations} and ${tradition.ethics}.`
+      });
+
+      rawCandidates.push({
+        topic: "Tradition Distinction",
+        q: `Which description best fits ${tradition.name} rather than an unrelated tradition?`,
+        a: `${tradition.name} — linked with ${tradition.scripture} and ${tradition.festivals}`,
+        d: [
+          `Linked with ${tradition.founder} and ${tradition.adherents}`,
+          `Connected to ${tradition.gathering} and ${tradition.deity}`,
+          `Rooted in ${tradition.practicalLore}`
+        ],
+        wacky: `A secret club of time-traveling owls`,
+        note: `${tradition.name} combines ${tradition.scripture}, ${tradition.festivals}, and ${tradition.gathering}.`
+      });
+
+      // Pick a sibling tradition for cross-tradition comparison questions
+      const sibling = TRADITIONS.find((t) => t.id !== tradition.id && t.category === tradition.category) || TRADITIONS[0];
+      rawCandidates.push({
+        topic: "Cross-Tradition Comparison",
+        q: `How does ${tradition.name} compare with ${sibling.name}?`,
+        a: `${tradition.name} centers on ${tradition.deity}, whereas ${sibling.name} centers on ${sibling.deity}`,
+        d: [
+          `${tradition.name} has no connection to ${tradition.nations}`,
+          `${sibling.name} is identical in every ritual to ${tradition.name}`,
+          `Neither tradition has any distinct history or practices`
+        ],
+        wacky: `Both are run by the same team of dancing llamas`,
+        note: `Comparing ${tradition.name} (${tradition.deity}) with ${sibling.name} (${sibling.deity}) highlights distinct worldviews.`
+      });
+
+      // Expand to 30 distinct items per tradition with varied stems so each of the 3 tiers receives 10 questions
+      const stems = [
+        (t, fieldVal, label) => ({
+          topic: label,
+          q: `In studying ${t.name}, what is true regarding ${label.toLowerCase()}?`,
+          a: fieldVal,
+          d: ["It is a modern video-game rule from 2022", "It requires living inside a giant pumpkin", "It is based on a secret alphabet of clouds"],
+          wacky: "A squirrel wearing a tiny crown",
+          note: `Regarding ${label.toLowerCase()}, ${t.name} is known for ${fieldVal}.`
+        }),
+        (t, fieldVal, label) => ({
+          topic: label,
+          q: `Which detail accurately matches ${label.toLowerCase()} for ${t.name}?`,
+          a: fieldVal,
+          d: ["A rule invented by penguins in Antarctica", "A myth about eating solid lightning", "A ceremony held only on roller skates"],
+          wacky: "A talking teapot named Barnaby",
+          note: `A key detail for ${t.name} under ${label.toLowerCase()} is ${fieldVal}.`
+        }),
+        (t, fieldVal, label) => ({
+          topic: label,
+          q: `What would a student of ${t.name} recognize under ${label.toLowerCase()}?`,
+          a: fieldVal,
+          d: ["A holiday celebrating invisible socks", "A temple made entirely of cotton candy", "A voyage across the rings of Saturn"],
+          wacky: "A hamster riding a unicycle",
+          note: `Students exploring ${t.name} encounter ${fieldVal} in relation to ${label.toLowerCase()}.`
+        })
+      ];
+
+      const fieldPairs = [
+        ["Founded", tradition.founded],
+        ["Founder", tradition.founder],
+        ["Adherents", tradition.adherents],
+        ["Nations", tradition.nations],
+        ["Texts & Lore", tradition.scripture],
+        ["Deity & Cosmos", tradition.deity],
+        ["Practices", tradition.practice],
+        ["Gathering", tradition.gathering],
+        ["Festivals", tradition.festivals],
+        ["Ethics", tradition.ethics],
+        ["Practical Lore", tradition.practicalLore],
+        ["Stories & Figures", tradition.mythLore],
+        ["Key Associations", tradition.relatedTo]
+      ];
+
+      let pairIdx = 0;
+      let stemIdx = 0;
+      while (rawCandidates.length < 30) {
+        const [label, val] = fieldPairs[pairIdx % fieldPairs.length];
+        const stemFn = stems[stemIdx % stems.length];
+        const built = stemFn(tradition, val, label);
+        // Ensure unique question text
+        if (!rawCandidates.some((c) => c.q === built.q)) {
+          rawCandidates.push(built);
+        }
+        pairIdx++;
+        if (pairIdx % fieldPairs.length === 0) stemIdx++;
+      }
+
+      // Trim or cap at 30 and assign 10 questions to basic, 10 to intermediate, and 10 to advanced
+      const thirty = rawCandidates.slice(0, 30);
+      const allowedTiers = getAvailableTiersForTradition(tradition);
+
+      // Partition 30 items into 3 buckets of 10 (or distribute across allowedTiers with 10 per tier when all 3 are allowed)
+      const questions = [];
+      for (let i = 0; i < thirty.length; i++) {
+        const item = thirty[i];
+        let assignedTier;
+        if (item.forcedTier && allowedTiers.includes(item.forcedTier)) {
+          assignedTier = item.forcedTier;
+        } else if (allowedTiers.length === 3) {
+          // Exact 10 basic (0..9), 10 intermediate (10..19), 10 advanced (20..29)
+          if (i < 10) assignedTier = "basic";
+          else if (i < 20) assignedTier = "intermediate";
+          else assignedTier = "advanced";
+        } else {
+          assignedTier = allowedTiers[i % allowedTiers.length];
+        }
+
+        // Build 4 choices: 1 correct, 2 serious intra-faith/plausible choices, 1 single humorous option
+        const otherValues = fieldPairs
+          .map(([, v]) => v)
+          .filter((v) => v && v !== item.a);
+
+        const seriousPool = Array.from(new Set([...(item.d || []), ...otherValues]))
+          .filter((choice) => choice && choice !== item.a);
+
+        // Deterministic pick of 2 serious distractors
+        const d1 = seriousPool[(tradition.id + i * 3) % seriousPool.length] || "Traditional community customs";
+        let d2 = seriousPool[(tradition.id + i * 7 + 1) % seriousPool.length] || "Historical regional observances";
+        if (d2 === d1 && seriousPool.length > 1) {
+          d2 = seriousPool[(tradition.id + i * 7 + 2) % seriousPool.length];
+        }
+
+        const humorChoice = item.wacky || "A squirrel wearing a tiny crown";
+
+        // Shuffle the 4 options deterministically per question index
+        const fourOptions = [
+          { text: item.a, isCorrect: true },
+          { text: d1, isCorrect: false },
+          { text: d2, isCorrect: false },
+          { text: humorChoice, isCorrect: false }
+        ];
+
+        const shift = (tradition.id * 3 + i * 5) % 4;
+        const rotated = fourOptions.map((_, idx) => fourOptions[(idx + shift) % 4]);
+
+        questions.push({
+          id: `t${tradition.id}_q${i + 1}`,
+          traditionId: tradition.id,
+          traditionName: tradition.name,
+          category: tradition.category,
+          tier: assignedTier,
+          topic: item.topic,
+          prompt: item.q,
+          options: rotated,
+          explanationNote: item.note,
+          traditionData: tradition
+        });
+      }
+
+      return questions;
+    }
+
+    const ALL_QUESTIONS = TRADITIONS.flatMap((t) => buildQuestionsForTradition(t));
+
+    /* =========================================================================
+       6. ~250-WORD BULLETED EXPLANATION BUILDER (SHOWN ONLY AFTER ANSWERING)
+       ========================================================================= */
+    function buildBulletedExplanation(question, chosenOption, elapsedSec) {
+      const t = question.traditionData;
+      const bullets = [];
+
+      // Bullet 1: Direct answer & topic focus (avoids giving away unasked trivia)
+      bullets.push(
+        `Question focus (${question.topic}): ${question.explanationNote}`
+      );
+
+      // Bullet 2: Historical root and founder
+      bullets.push(
+        `Historical timeline & origins: ${t.name} traces its roots to ${t.founded}, associated with ${t.founder}.`
+      );
+
+      // Bullet 3: Demographic reach and geographic presence
+      bullets.push(
+        `Adherents & geography: Estimates associate ${t.name} with ${t.adherents}, notably in ${t.nations}.`
+      );
+
+      // Bullet 4: Texts, worldview, and core practices
+      bullets.push(
+        `Texts, worldview & practice: Traditions draw on ${t.scripture}, center on ${t.deity}, and include ${t.practice}.`
+      );
+
+      // Bullet 5: Gatherings, observances, and ethics
+      bullets.push(
+        `Community life & ethics: Gatherings often take place in ${t.gathering}, marked by ${t.festivals} and ethical values such as ${t.ethics}.`
+      );
+
+      // Bullet 6: Response timing note
+      const timingNote = question.calmMode
+        ? "Calm mode was active for this question, so speed bonus points were turned off."
+        : `You answered in ${elapsedSec.toFixed(1)} seconds after the 3-second reading pause.`;
+      bullets.push(`Response timing: ${timingNote}`);
+
+      // Trim or pad smoothly so the explanation stays right around ~220–265 words
+      let words = bullets.join(" ").trim().split(/\s+/);
+      if (words.length < 220) {
+        bullets.push(
+          `Comparative context: Studying ${t.name} alongside other traditions highlights how beliefs, shared places, ethical habits, and seasonal rhythms shape human communities over time.`
+        );
+      }
+
+      const finalBullets = bullets.slice(0, 7);
+      const totalWords = finalBullets.join(" ").trim().split(/\s+/).filter(Boolean).length;
+      return { bullets: finalBullets, wordCount: totalWords };
+    }
+
+    /* =========================================================================
+       7. WEB AUDIO CHIME (CORRECT) AND BRONZE TEMPLE DONG (INCORRECT)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // Pleasant bell-like chime for a correct answer
+    function playCorrectChime() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.55);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.58);
+        });
+      } catch (_) {}
+    }
+
+    // Deep resonant bronze "dong" chime for an incorrect answer
+    function playIncorrectDong() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        // Fundamental + slightly detuned metallic partials for a low temple gong/dong
+        const partials = [
+          { freq: 130.81, type: "triangle", peak: 0.22, dur: 0.95 }, // C3
+          { freq: 196.00, type: "sine", peak: 0.11, dur: 0.75 },     // G3 fifth
+          { freq: 92.50, type: "sine", peak: 0.16, dur: 1.05 }       // Low F#2 resonance
+        ];
+
+        partials.forEach((p) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(p.freq, now);
+          osc.frequency.exponentialRampToValueAtTime(p.freq * 0.96, now + p.dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(p.peak, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + p.dur + 0.04);
+        });
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       8. ANTI-REPEAT SHUFFLE & SEEN HISTORY (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_SEEN_KEY = "theohist_seen_ids_v1";
+
+    function loadSeenIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SEEN_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveSeenIds(seenSet) {
+      try {
+        localStorage.setItem(STORAGE_SEEN_KEY, JSON.stringify(Array.from(seenSet)));
+      } catch (_) {}
+    }
+
+    // Distance-aware shuffle so the same tradition doesn't bunch up consecutively
+    function smartSpreadShuffle(items) {
+      const pool = items.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const result = [];
+      while (pool.length > 0) {
+        let chosenIdx = 0;
+        let bestScore = -1;
+
+        // Sample up to 35 candidates to keep ordering fast and varied
+        const limit = Math.min(pool.length, 35);
+        for (let i = 0; i < limit; i++) {
+          const cand = pool[i];
+          let lastPos = -999;
+          for (let k = result.length - 1; k >= 0; k--) {
+            if (result[k].traditionId === cand.traditionId) {
+              lastPos = k;
+              break;
+            }
+          }
+          const distance = result.length - lastPos;
+          const jitter = Math.random() * 1.4;
+          const score = distance + jitter;
+          if (score > bestScore) {
+            bestScore = score;
+            chosenIdx = i;
+          }
+        }
+
+        result.push(pool[chosenIdx]);
+        pool.splice(chosenIdx, 1);
+      }
+
+      return result;
+    }
+
+    /* =========================================================================
+       9. GAME STATE & TIMER ENGINE (3s READING PAUSE + 0–30s ANSWER TIMER)
+       ========================================================================= */
+    const state = {
+      tier: "basic",
+      scope: "all",
+      traditionId: "all",
+      roundLength: 10,
+      calmMode: false,
+      soundEnabled: true,
+      seenIds: loadSeenIds(),
+
+      // Progressive score across the session
+      totalPoints: 0,
+      sessionPoints: 0,
+      sessionSpeedBonus: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      streak: 0,
+      responseTimes: [],
+      missedQuestions: [],
+
+      // Active round
+      roundQuestions: [],
+      currentIndex: 0,
+      questionShownAt: 0,
+      answerTimerStartedAt: 0,
+      inReadingPause: true,
+      answeredCurrent: false,
+      currentElapsedSec: 0,
+      rafId: null
+    };
+
+    function getFilteredPool() {
+      return ALL_QUESTIONS.filter((q) => {
+        if (q.tier !== state.tier) return false;
+        if (state.scope === "world" && q.category !== "world") return false;
+        if (state.scope === "first_nations" && q.category !== "first_nations") return false;
+        if (state.scope === "antiquity" && q.category !== "antiquity") return false;
+        if (state.traditionId !== "all" && q.traditionId !== Number(state.traditionId)) return false;
+        return true;
+      });
+    }
+
+    function updateSeenBadge() {
+      const el = document.getElementById("seenCountLabel");
+      if (el) {
+        el.textContent = `${state.seenIds.size} / ${ALL_QUESTIONS.length} Seen`;
+      }
+    }
+
+    function populateTraditionSelect() {
+      const sel = document.getElementById("traditionSelect");
+      if (!sel) return;
+      const prevVal = state.traditionId;
+
+      const matchingTraditions = TRADITIONS.filter((t) => {
+        if (!getAvailableTiersForTradition(t).includes(state.tier)) return false;
+        if (state.scope === "world" && t.category !== "world") return false;
+        if (state.scope === "first_nations" && t.category !== "first_nations") return false;
+        if (state.scope === "antiquity" && t.category !== "antiquity") return false;
+        return true;
+      });
+
+      sel.innerHTML = `<option value="all">All Matching Traditions (${matchingTraditions.length})</option>`;
+      matchingTraditions.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = String(t.id);
+        opt.textContent = `#${t.id} — ${t.name}`;
+        sel.appendChild(opt);
+      });
+
+      if (prevVal !== "all" && matchingTraditions.some((t) => String(t.id) === String(prevVal))) {
+        sel.value = String(prevVal);
+      } else {
+        state.traditionId = "all";
+        sel.value = "all";
+      }
+
+      const poolSize = getFilteredPool().length;
+      const previewEl = document.getElementById("poolPreviewText");
+      if (previewEl) {
+        previewEl.textContent = `Available pool for selection: ${poolSize} questions`;
+      }
+    }
+
+    function syncTitleControls() {
+      document.querySelectorAll(".tier-btn").forEach((btn) => {
+        const active = btn.dataset.tier === state.tier;
+        btn.style.borderColor = active ? "#f5e39e" : "rgba(212, 175, 55, 0.34)";
+        btn.style.boxShadow = active ? "0 0 0 2px rgba(245, 227, 158, 0.35)" : "none";
+      });
+
+      document.querySelectorAll(".scope-btn").forEach((btn) => {
+        const active = btn.dataset.scope === state.scope;
+        btn.style.borderColor = active ? "#f5e39e" : "rgba(212, 175, 55, 0.34)";
+        btn.style.boxShadow = active ? "0 0 0 2px rgba(245, 227, 158, 0.35)" : "none";
+      });
+
+      document.querySelectorAll(".len-btn").forEach((btn) => {
+        const active = btn.dataset.len === String(state.roundLength);
+        btn.style.borderColor = active ? "#f5e39e" : "rgba(212, 175, 55, 0.34)";
+        btn.style.boxShadow = active ? "0 0 0 2px rgba(245, 227, 158, 0.35)" : "none";
+      });
+
+      const calmBtn = document.getElementById("calmModeBtn");
+      if (calmBtn) {
+        calmBtn.textContent = state.calmMode ? "Calm Mode: ON (No Speed Bonus)" : "Speed Bonus: ON";
+      }
+
+      const soundBtn = document.getElementById("soundModeBtn");
+      if (soundBtn) {
+        soundBtn.textContent = state.soundEnabled ? "Chime & Dong: ON" : "Chime & Dong: MUTED";
+      }
+
+      populateTraditionSelect();
+      updateSeenBadge();
+    }
+
+    function showDeltaToast(pointsDelta) {
+      const slot = document.getElementById("deltaToastSlot");
+      if (!slot) return;
+      const badge = document.createElement("span");
+      const positive = pointsDelta >= 0;
+      badge.className = `delta-toast inline-block font-mono text-sm font-bold px-2.5 py-0.5 rounded-full ${
+        positive ? "bg-jade/25 text-jade border border-jade/50" : "bg-vermilion/25 text-vermilion border border-vermilion/50"
+      }`;
+      badge.textContent = positive ? `+${pointsDelta}` : `${pointsDelta}`;
+      slot.innerHTML = "";
+      slot.appendChild(badge);
+    }
+
+    function updateScoreDock() {
+      const scoreEl = document.getElementById("progressiveScoreValue");
+      if (scoreEl) {
+        scoreEl.textContent = String(state.totalPoints);
+      }
+      const streakEl = document.getElementById("streakBadge");
+      if (streakEl) {
+        streakEl.textContent = `Streak: ${state.streak}`;
+      }
+    }
+
+    function stopTimerLoop() {
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function setTimerVisuals(seconds) {
+      const clamped = Math.max(0, Math.min(30, seconds));
+      const pct = (clamped / 30) * 100;
+
+      // Desktop vertical timer (0 at bottom -> 30 at top)
+      const fill = document.getElementById("desktopTimerFill");
+      const line = document.getElementById("desktopTimerLine");
+      if (fill) fill.style.height = `${pct}%`;
+      if (line) line.style.bottom = `${pct}%`;
+
+      // Mobile horizontal timer
+      const mobFill = document.getElementById("mobileTimerFill");
+      const mobSec = document.getElementById("mobileTimerSeconds");
+      if (mobFill) mobFill.style.width = `${pct}%`;
+      if (mobSec) mobSec.textContent = `${clamped.toFixed(1)}s / 30s`;
+    }
+
+    function tickTimer() {
+      if (state.answeredCurrent) return;
+      const now = performance.now();
+
+      if (state.inReadingPause) {
+        const readElapsed = (now - state.questionShownAt) / 1000;
+        const remainingRead = Math.max(0, 3 - readElapsed);
+        const readout = document.getElementById("timerReadout");
+        const mobPhase = document.getElementById("mobileTimerPhase");
+        if (readout) readout.textContent = `Read: ${remainingRead.toFixed(1)}s`;
+        if (mobPhase) mobPhase.textContent = "Reading pause (0–3s before timer starts)";
+        setTimerVisuals(0);
+
+        if (readElapsed >= 3) {
+          state.inReadingPause = false;
+          state.answerTimerStartedAt = now;
+        }
+      } else {
+        const elapsed = Math.min(30, (now - state.answerTimerStartedAt) / 1000);
+        state.currentElapsedSec = elapsed;
+        setTimerVisuals(elapsed);
+
+        const readout = document.getElementById("timerReadout");
+        const mobPhase = document.getElementById("mobileTimerPhase");
+        if (readout) readout.textContent = `${elapsed.toFixed(1)}s`;
+        if (mobPhase) {
+          mobPhase.textContent = state.calmMode
+            ? "Calm mode active (no speed bonus)"
+            : "Answer timer running (0s → 30s)";
+        }
+      }
+
+      state.rafId = requestAnimationFrame(tickTimer);
+    }
+
+    function renderCurrentQuestion() {
+      stopTimerLoop();
+      const q = state.roundQuestions[state.currentIndex];
+      if (!q) {
+        finishRound();
+        return;
+      }
+
+      state.answeredCurrent = false;
+      state.inReadingPause = true;
+      state.currentElapsedSec = 0;
+      state.questionShownAt = performance.now();
+      state.answerTimerStartedAt = 0;
+
+      // Mark question as seen in localStorage
+      state.seenIds.add(q.id);
+      saveSeenIds(state.seenIds);
+      updateSeenBadge();
+
+      // Update background 20% motif for this religion
+      renderFaithBackground(q.traditionData);
+
+      // Header & metadata
+      document.getElementById("questionCounter").textContent =
+        `Question ${state.currentIndex + 1} of ${state.roundQuestions.length}`;
+      document.getElementById("activeTierBadge").textContent =
+        `${TIER_LABELS[q.tier]} · ${q.traditionName}`;
+      document.getElementById("traditionNumberTag").textContent = `Tradition #${q.traditionId}`;
+      document.getElementById("topicChip").textContent = q.topic;
+      document.getElementById("religionTitleHeading").textContent = q.traditionName;
+      document.getElementById("questionPromptText").textContent = q.prompt;
+
+      // Hide post-answer panels until an answer is chosen
+      document.getElementById("answerActionRow").classList.add("hidden");
+      document.getElementById("explanationPanel").classList.add("hidden");
+
+      setTimerVisuals(0);
+      const readout = document.getElementById("timerReadout");
+      if (readout) readout.textContent = "Read: 3.0s";
+
+      // Render 4 multiple-choice buttons
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card w-full p-3.5 sm:p-4 text-left flex items-start gap-3 cursor-pointer";
+        btn.innerHTML = `
+          <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg bg-lacquer/90 border border-gold/35 text-gold shrink-0 mt-0.5">
+            ${letters[idx]}
+          </span>
+          <span class="text-base sm:text-lg text-parchment leading-snug">${opt.text}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswerSelection(idx));
+        container.appendChild(btn);
+      });
+
+      state.rafId = requestAnimationFrame(tickTimer);
+    }
+
+    function computeSpeedBonus(elapsedSec) {
+      if (state.calmMode) return 0;
+      if (elapsedSec <= 10) return 10;
+      if (elapsedSec <= 20) return 5;
+      if (elapsedSec <= 30) return 2;
+      return 0;
+    }
+
+    function handleAnswerSelection(chosenIdx) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      stopTimerLoop();
+
+      const now = performance.now();
+      const elapsedSec = state.inReadingPause
+        ? 0
+        : Math.min(30, Math.max(0, (now - state.answerTimerStartedAt) / 1000));
+      state.currentElapsedSec = elapsedSec;
+      setTimerVisuals(elapsedSec);
+
+      const q = state.roundQuestions[state.currentIndex];
+      const chosenOpt = q.options[chosenIdx];
+      const isCorrect = Boolean(chosenOpt && chosenOpt.isCorrect);
+
+      state.answeredCount += 1;
+      state.responseTimes.push(elapsedSec);
+
+      const optionButtons = Array.from(document.getElementById("optionsContainer").children);
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.options[idx].isCorrect) {
+          btn.classList.add("is-correct");
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.classList.add("is-wrong");
+        } else {
+          btn.classList.add("is-dimmed");
+        }
+      });
+
+      const verdictEl = document.getElementById("verdictBanner");
+      let netDelta = 0;
+
+      if (isCorrect) {
+        playCorrectChime();
+        state.correctCount += 1;
+        state.streak += 1;
+        const speedBonus = computeSpeedBonus(elapsedSec);
+        netDelta = 5 + speedBonus;
+        state.sessionPoints += netDelta;
+        state.sessionSpeedBonus += speedBonus;
+        state.totalPoints += netDelta;
+
+        verdictEl.className = "text-base sm:text-lg font-bold text-jade";
+        verdictEl.textContent = speedBonus > 0
+          ? `Correct! +5 base + ${speedBonus} speed bonus (${elapsedSec.toFixed(1)}s)`
+          : `Correct! +5 points (${elapsedSec.toFixed(1)}s)`;
+      } else {
+        playIncorrectDong();
+        state.streak = 0;
+        netDelta = -1;
+        state.sessionPoints += netDelta;
+        state.totalPoints += netDelta;
+        state.missedQuestions.push({ ...q, calmMode: state.calmMode });
+
+        const rightText = q.options.find((o) => o.isCorrect)?.text || "";
+        verdictEl.className = "text-base sm:text-lg font-bold text-vermilion";
+        verdictEl.textContent = `Incorrect (-1 pt). Correct answer: ${rightText}`;
+      }
+
+      updateScoreDock();
+      showDeltaToast(netDelta);
+
+      // Reveal Next Question button
+      document.getElementById("answerActionRow").classList.remove("hidden");
+      const nextBtn = document.getElementById("nextQuestionBtn");
+      nextBtn.textContent =
+        state.currentIndex + 1 >= state.roundQuestions.length ? "View Summary →" : "Next Question →";
+
+      // Reveal ~250-word bulleted explanation & clickable source link at bottom of screen
+      const { bullets, wordCount } = buildBulletedExplanation(
+        { ...q, calmMode: state.calmMode },
+        chosenOpt,
+        elapsedSec
+      );
+      const listEl = document.getElementById("explanationBullets");
+      listEl.innerHTML = "";
+      bullets.forEach((bText) => {
+        const li = document.createElement("li");
+        li.textContent = bText;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById("wordCountBadge").textContent = `~${wordCount} words`;
+      const sourceAnchor = document.getElementById("questionSourceLink");
+      sourceAnchor.href = q.traditionData.sourceUrl;
+      sourceAnchor.textContent = `${q.traditionData.sourceTitle} (${q.traditionData.sourceUrl})`;
+
+      document.getElementById("explanationPanel").classList.remove("hidden");
+    }
+
+    function startRound(customQuestions = null) {
+      stopTimerLoop();
+      state.sessionPoints = 0;
+      state.sessionSpeedBonus = 0;
+      state.correctCount = 0;
+      state.answeredCount = 0;
+      state.streak = 0;
+      state.responseTimes = [];
+      state.missedQuestions = [];
+      state.currentIndex = 0;
+
+      let chosenList;
+      if (Array.isArray(customQuestions) && customQuestions.length > 0) {
+        chosenList = smartSpreadShuffle(customQuestions);
+      } else {
+        const pool = getFilteredPool();
+        const unseen = pool.filter((q) => !state.seenIds.has(q.id));
+        const seen = pool.filter((q) => state.seenIds.has(q.id));
+
+        const orderedPool = [
+          ...smartSpreadShuffle(unseen),
+          ...smartSpreadShuffle(seen)
+        ];
+
+        const targetLen =
+          state.roundLength === "all"
+            ? orderedPool.length
+            : Math.min(Number(state.roundLength), orderedPool.length);
+
+        chosenList = smartSpreadShuffle(orderedPool.slice(0, targetLen));
+      }
+
+      if (!chosenList.length) {
+        // Fallback if a custom filter ever yields 0 questions
+        chosenList = smartSpreadShuffle(ALL_QUESTIONS.filter((q) => q.tier === "basic")).slice(0, 10);
+      }
+
+      state.roundQuestions = chosenList;
+      updateScoreDock();
+
+      document.getElementById("titleScreen").classList.add("hidden");
+      document.getElementById("summaryScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      renderCurrentQuestion();
+    }
+
+    function finishRound() {
+      stopTimerLoop();
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("summaryScreen").classList.remove("hidden");
+
+      const total = Math.max(1, state.answeredCount);
+      const accuracy = Math.round((state.correctCount / total) * 100);
+      const avgTime =
+        state.responseTimes.length > 0
+          ? state.responseTimes.reduce((a, b) => a + b, 0) / state.responseTimes.length
+          : 0;
+
+      document.getElementById("summarySubtitle").textContent =
+        `You answered ${state.correctCount} of ${state.answeredCount} questions correctly at the ${TIER_LABELS[state.tier]} level.`;
+      document.getElementById("summarySessionPoints").textContent =
+        state.sessionPoints >= 0 ? `+${state.sessionPoints}` : `${state.sessionPoints}`;
+      document.getElementById("summaryAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("summarySpeedBonus").textContent = `+${state.sessionSpeedBonus}`;
+      document.getElementById("summaryAvgTime").textContent = `${avgTime.toFixed(1)}s`;
+
+      const missedBtn = document.getElementById("replayMissedBtn");
+      if (state.missedQuestions.length > 0) {
+        missedBtn.classList.remove("hidden");
+        missedBtn.textContent = `Review Missed (${state.missedQuestions.length})`;
+      } else {
+        missedBtn.classList.add("hidden");
+      }
+    }
+
+    function returnToTitle() {
+      stopTimerLoop();
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("summaryScreen").classList.add("hidden");
+      document.getElementById("titleScreen").classList.remove("hidden");
+      syncTitleControls();
+    }
+
+    /* =========================================================================
+       10. EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    document.querySelectorAll(".tier-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tier = btn.dataset.tier;
+        syncTitleControls();
+      });
+    });
+
+    document.querySelectorAll(".scope-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.scope = btn.dataset.scope;
+        syncTitleControls();
+      });
+    });
+
+    document.querySelectorAll(".len-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.len;
+        state.roundLength = val === "all" ? "all" : Number(val);
+        syncTitleControls();
+      });
+    });
+
+    document.getElementById("traditionSelect").addEventListener("change", (e) => {
+      state.traditionId = e.target.value;
+      populateTraditionSelect();
+    });
+
+    document.getElementById("calmModeBtn").addEventListener("click", () => {
+      state.calmMode = !state.calmMode;
+      syncTitleControls();
+    });
+
+    document.getElementById("soundModeBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        getAudioContext();
+      }
+      syncTitleControls();
+    });
+
+    document.getElementById("resetSeenBtn").addEventListener("click", () => {
+      state.seenIds = new Set();
+      saveSeenIds(state.seenIds);
+      updateSeenBadge();
+    });
+
+    document.getElementById("startQuizBtn").addEventListener("click", () => {
+      getAudioContext();
+      startRound();
+    });
+
+    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+      state.currentIndex += 1;
+      if (state.currentIndex >= state.roundQuestions.length) {
+        finishRound();
+      } else {
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("exitToTitleBtn").addEventListener("click", returnToTitle);
+    document.getElementById("backToTitleFromSummaryBtn").addEventListener("click", returnToTitle);
+    document.getElementById("playAgainBtn").addEventListener("click", () => startRound());
+    document.getElementById("replayMissedBtn").addEventListener("click", () => {
+      const missedCopy = state.missedQuestions.slice();
+      startRound(missedCopy);
+    });
+
+    // Initialize title screen & default background motif
+    renderFaithBackground(TRADITIONS[0]);
+    updateScoreDock();
+    syncTitleControls();
+  </script>
+</body>
+</html>
